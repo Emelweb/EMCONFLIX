@@ -2,557 +2,120 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
 <title>EMCONFLIX | Premium Short Dramas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-
-:root{
- --bg:#050505;--bg2:#0a0907;--panel:#100f0c;--panel2:#17140d;
- --gold:#d6b45c;--gold2:#f4df9b;--gold3:#8c6a27;
- --muted:#b7ae98;--white:#f8f4e9;--border:rgba(214,180,92,.34);
- --shadow:0 18px 50px rgba(0,0,0,.55)
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;background:radial-gradient(ellipse at 50% -20%,#29200d 0%,#0b0a08 34%,var(--bg) 72%);
- color:var(--white);font-family:Georgia,"Times New Roman",serif;letter-spacing:.12px
-}
-header{
- position:sticky;top:0;z-index:20;padding:17px 24px;
- background:linear-gradient(180deg,rgba(5,5,5,.98),rgba(9,8,6,.96));
- border-bottom:1px solid var(--border);display:flex;justify-content:space-between;
- align-items:center;gap:12px;box-shadow:0 8px 28px rgba(0,0,0,.35)
-}
-.logo{
- font-family:Georgia,serif;font-size:28px;font-weight:700;letter-spacing:3.5px;
- background:linear-gradient(110deg,#9b762f 0%,#f7e6a7 28%,#c49a43 58%,#fff0b8 76%,#98712c 100%);
- -webkit-background-clip:text;background-clip:text;color:transparent;
- text-shadow:0 5px 22px rgba(214,180,92,.12)
-}
+:root{--bg:#050505;--panel:#11100c;--gold:#d6b45c;--gold2:#f4df9b;--muted:#b7ae98;--white:#f8f4e9;--border:rgba(214,180,92,.34);--shadow:0 18px 50px #0009}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29200d 0%,#0b0a08 34%,var(--bg) 72%);color:var(--white);font-family:Georgia,"Times New Roman",serif}
+header{position:sticky;top:0;z-index:20;padding:15px 20px;background:#080706f5;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:26px;font-weight:700;letter-spacing:3px;background:linear-gradient(110deg,#9b762f,#f7e6a7 35%,#c49a43 65%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent}
 header small{color:#c8b986;letter-spacing:2px;font-size:9px;text-align:right}
-nav{
- display:flex;gap:9px;padding:12px 20px;background:rgba(8,7,5,.96);
- border-bottom:1px solid rgba(214,180,92,.2);overflow-x:auto;scrollbar-width:none
-}
-nav button{white-space:nowrap;min-width:max-content}
-button{
- border:1px solid rgba(214,180,92,.42);border-radius:5px;padding:11px 16px;
- background:linear-gradient(145deg,#1c1911,#0d0c09);color:#e8d49a;
- font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:.45px;
- text-transform:uppercase;cursor:pointer;transition:all .22s ease
-}
-button:hover{border-color:#f0d88e;color:#fff1bd;box-shadow:0 0 18px rgba(214,180,92,.13);transform:translateY(-1px)}
-button.primary{
- color:#171106;border:1px solid #f6dfa0;
- background:linear-gradient(115deg,#8f6925 0%,#d7b45d 27%,#fff0b2 50%,#c49a43 75%,#8d6724 100%);
- box-shadow:inset 0 1px rgba(255,255,255,.55),0 7px 22px rgba(173,132,48,.18);
- font-weight:900
-}
-button.primary:hover{color:#090805;filter:brightness(1.1)}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-main{max-width:1120px;margin:auto;padding:24px 20px 55px}
-section{display:none}section.show{display:block;animation:fadeIn .3s ease}
-@keyframes fadeIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
-h1,h2,h3{color:var(--gold2);font-weight:600}
-h1{letter-spacing:.3px}
-h2{font-size:23px;letter-spacing:.6px;margin:28px 0 15px}
-h3{font-size:17px}
-p{line-height:1.6}
-input,textarea,select{
- width:100%;padding:14px 15px;margin:8px 0;background:linear-gradient(145deg,#15130e,#0b0a08);
- color:var(--white);border:1px solid rgba(214,180,92,.3);border-radius:5px;
- font-family:Arial,sans-serif;font-size:14px
-}
-input::placeholder,textarea::placeholder{color:#827a67}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(214,180,92,.09)}
-textarea{min-height:100px}
-label{color:#d3c49e;font-size:12px;letter-spacing:.5px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.card,.panel,.episode{
- background:linear-gradient(145deg,rgba(30,26,17,.97),rgba(10,9,7,.98));
- border:1px solid var(--border);padding:17px;border-radius:8px;margin:12px 0;
- box-shadow:0 12px 32px rgba(0,0,0,.26)
-}
-.card{transition:transform .22s,border-color .22s,box-shadow .22s}
-.card:hover{transform:translateY(-3px);border-color:rgba(244,223,155,.7);box-shadow:var(--shadow)}
-.poster{
- height:190px;background:linear-gradient(135deg,#3b2d13,#11100c 65%,#241b0b);
- border:1px solid rgba(214,180,92,.55);display:grid;place-items:center;
- font-size:48px;border-radius:5px;overflow:hidden
-}
-.poster img{width:100%;height:100%;object-fit:cover}
-.hero{
- position:relative;overflow:hidden;background:
- radial-gradient(ellipse at 82% 15%,rgba(214,180,92,.18),transparent 34%),
- linear-gradient(115deg,#241b0b 0%,#100e09 48%,#080807 100%);
- border:1px solid rgba(214,180,92,.65);padding:44px 38px;border-radius:9px;
- box-shadow:var(--shadow)
-}
-.hero:after{content:"";position:absolute;inset:10px;border:1px solid rgba(214,180,92,.13);pointer-events:none;border-radius:4px}
-.hero small{color:#e2c879;letter-spacing:3px;font:700 10px Arial,sans-serif}
-.hero h1{font-size:clamp(29px,5vw,44px);max-width:650px;line-height:1.15;margin:15px 0}
-.hero p{color:#d1c6aa;max-width:560px;margin-bottom:24px}
-.row{display:flex;gap:9px;flex-wrap:wrap}.row button{flex:1}
-small{color:var(--muted)}.status{color:var(--gold2);overflow-wrap:anywhere}
-video{width:100%;max-height:550px;background:#000;border:1px solid var(--gold3);border-radius:5px}
-.hidden{display:none!important}.muted{color:#aaa18c}
-.episode{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-hr{border:0;border-top:1px solid var(--border);margin:20px 0}
-.social-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.social-row button{flex:1;min-width:115px}
-.like-btn.liked{background:linear-gradient(135deg,#49231d,#21100d);border-color:#b66d53;color:#ffb29b}
-.comment{background:linear-gradient(145deg,#17140e,#0b0a08);border:1px solid rgba(214,180,92,.24);border-radius:5px;padding:13px;margin:9px 0}
-.comment-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#d5c18b}
-.comment-actions{display:flex;gap:6px}.comment-actions button{padding:7px 9px;font-size:10px}
-.player-shell{
- max-width:560px;margin:16px auto;background:linear-gradient(145deg,#17130b,#050505);
- border:1px solid rgba(214,180,92,.7);border-radius:8px;padding:12px;box-shadow:var(--shadow)
-}
-.player-shell video{display:block;width:100%;height:min(72vh,720px);max-height:none;object-fit:contain;border:1px solid rgba(214,180,92,.18);border-radius:4px}
-.player-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.player-caption{color:var(--gold2);font-weight:700;letter-spacing:.4px;overflow-wrap:anywhere}
-.player-controls{display:flex;gap:8px;margin-top:10px}.player-controls button{flex:1}
-.comment-box{margin-top:14px}
-.empty{color:var(--muted);padding:14px;border:1px dashed var(--border);border-radius:5px}
+nav{display:flex;gap:8px;padding:11px 14px;background:#080706f5;border-bottom:1px solid #d6b45c33;overflow-x:auto;scrollbar-width:none}
+button{border:1px solid #d6b45c70;border-radius:5px;padding:10px 14px;background:linear-gradient(145deg,#1c1911,#0d0c09);color:#e8d49a;font:700 12px Arial,sans-serif;letter-spacing:.3px;text-transform:uppercase;cursor:pointer}
+button:hover{border-color:#f0d88e;color:#fff1bd}button.primary{color:#171106;border-color:#f6dfa0;background:linear-gradient(115deg,#8f6925,#d7b45d 30%,#fff0b2 52%,#c49a43 78%,#8d6724);font-weight:900}
+button:disabled{opacity:.45;cursor:not-allowed}main{max-width:1120px;margin:auto;padding:22px 18px 55px}section{display:none}section.show{display:block;animation:fade .25s ease}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1,h2,h3{color:var(--gold2);font-weight:600}h2{font-size:23px;margin:26px 0 14px}p{line-height:1.55}input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#11100c;color:var(--white);border:1px solid #d6b45c55;border-radius:5px;font:14px Arial,sans-serif}input:focus,textarea:focus,select:focus{outline:1px solid var(--gold)}textarea{min-height:85px}label{font:12px Arial,sans-serif;color:#d3c49e}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card,.panel,.episode{background:linear-gradient(145deg,#1e1a11f7,#0a0907);border:1px solid var(--border);padding:16px;border-radius:7px;margin:11px 0;box-shadow:0 12px 32px #0004}
+.poster{height:190px;background:linear-gradient(135deg,#3b2d13,#11100c 65%,#241b0b);border:1px solid #d6b45c88;display:grid;place-items:center;font-size:46px;border-radius:5px;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover}
+.hero{background:radial-gradient(ellipse at 82% 15%,#d6b45c2e,transparent 34%),linear-gradient(115deg,#241b0b,#100e09 48%,#080807);border:1px solid #d6b45ca6;padding:40px 32px;border-radius:9px;box-shadow:var(--shadow)}.hero small{color:#e2c879;letter-spacing:3px}.hero h1{font-size:clamp(29px,5vw,44px);max-width:650px}.hero p,.muted{color:#c7bda5}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}.hidden{display:none!important}.status{color:var(--gold2);overflow-wrap:anywhere}.empty{color:var(--muted);padding:14px;border:1px dashed var(--border);border-radius:5px}
+.episode{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.episode .row{flex:1;min-width:170px}.episode .row button{flex:1}
+.comment{background:#17140e;border:1px solid #d6b45c3d;border-radius:5px;padding:12px;margin:9px 0}.comment-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#d5c18b}.comment-actions{display:flex;gap:6px}.comment-actions button{padding:7px 9px;font-size:10px}
 #watch>button:first-child{margin-bottom:10px}
-@media(max-width:650px){
- header{padding:14px 15px}.logo{font-size:23px;letter-spacing:2.5px}
- header small{font-size:8px;letter-spacing:1.3px}
- nav{padding:10px 12px;gap:7px}nav button{padding:10px 12px;font-size:10px}
- main{padding:16px 13px 40px}.hero{padding:32px 23px}
- .hero h1{font-size:29px}.cards{grid-template-columns:1fr;gap:10px}
- .poster{height:210px}.player-shell{padding:8px}.player-shell video{height:67vh}
-}
-
-
-/* MEL0LO-STYLE IMMERSIVE VIEWER */
-body.player-open{overflow:hidden;background:#000}
-body.player-open header,body.player-open nav{display:none!important}
-body.player-open main{max-width:none;margin:0;padding:0;height:100dvh}
-body.player-open #watch{display:block!important;position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden}
-body.player-open #watch>button:first-child,body.player-open #watch>#watchTitle,body.player-open #watch>#watchSynopsis,body.player-open #watch>.social-row,body.player-open #watch>h3,body.player-open #watch>#episodeList{display:none!important}
-body.player-open #videoArea{position:absolute;inset:0}
-.player-shell.immersive-player{position:fixed;inset:0;z-index:1001;width:100%;height:100dvh;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:#000;box-shadow:none;overflow:hidden}
-.immersive-player video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border:0;border-radius:0;background:#000}
-.immersive-player .player-top{position:absolute;z-index:4;inset:0;min-height:0;margin:0;padding:0;background:none;align-items:flex-start}
-.immersive-player .player-caption{max-width:75%;color:#fff;font:700 14px Arial,sans-serif;text-shadow:0 2px 6px #000}
-.immersive-player .player-top button{padding:8px 11px;background:rgba(8,8,8,.55);color:#f4df9b}
-.immersive-player .player-controls{position:absolute;z-index:5;right:8px;top:auto;bottom:21%;transform:none;display:flex;flex-direction:column;align-items:center;gap:17px;margin:0;width:auto}
-.immersive-player .player-controls button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;width:48px;min-width:48px;height:48px;min-height:48px;padding:5px;border-radius:50%;background:rgba(255,255,255,.96);border:1px solid #fff;color:#111;font-size:21px;line-height:1;box-shadow:0 2px 12px rgba(0,0,0,.35);backdrop-filter:blur(8px);text-transform:none;letter-spacing:0}
-.immersive-player .player-controls button span{font:700 9px Arial,sans-serif;color:#111}
-.immersive-player .player-controls button.liked{background:#fff;color:#e53935;border-color:#fff}
-.immersive-player .player-controls button:active{transform:scale(.94)}
-.immersive-player .player-caption{position:absolute;z-index:4;left:15px;right:76px;bottom:calc(22px + env(safe-area-inset-bottom,0px));top:auto;max-width:none;color:#fff;font:700 15px/1.4 Arial,sans-serif;text-shadow:0 2px 7px #000;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent);padding:12px 8px}
-.immersive-player .player-top{pointer-events:none}
-.immersive-player .player-top button{pointer-events:auto;position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
-.immersive-player .comment-box{display:none;position:absolute;z-index:8;left:0;right:0;bottom:0;max-height:55dvh;overflow:auto;margin:0;padding:16px;background:rgba(8,8,8,.96);border-top:1px solid var(--gold);border-radius:16px 16px 0 0}
-.immersive-player .comment-box.comments-open{display:block}
-.immersive-player .comment-box h3{margin:0 0 8px}
-.immersive-player .comment-box textarea{min-height:66px}
-@media(orientation:landscape){.immersive-player video{object-fit:contain}.immersive-player .player-controls{right:18px}}
-
+body.player-open{overflow:hidden;background:#000}body.player-open header,body.player-open nav{display:none!important}body.player-open main{max-width:none;margin:0;padding:0;height:100dvh}body.player-open #watch{display:block!important;position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden}body.player-open #watch>button:first-child,body.player-open #watch>#watchTitle,body.player-open #watch>#watchSynopsis,body.player-open #watch>.social-row,body.player-open #watch>h3,body.player-open #watch>#episodeList{display:none!important}
+#videoArea{position:relative}.player-shell.immersive-player{position:fixed;inset:0;z-index:1001;width:100%;height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:#000;overflow:hidden}
+.immersive-player video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;border:0;border-radius:0;background:#000}
+.player-top{position:absolute;inset:0;z-index:4;pointer-events:none}.player-caption{position:absolute;left:14px;right:76px;bottom:calc(18px + env(safe-area-inset-bottom));color:#fff;font:700 15px/1.4 Arial,sans-serif;text-shadow:0 2px 7px #000;background:linear-gradient(90deg,#0008,transparent);padding:12px 8px}.player-top button{pointer-events:auto;position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;padding:9px 12px;background:#080808aa;color:#f4df9b}
+.player-controls{position:absolute;z-index:5;right:9px;bottom:23%;display:flex;flex-direction:column;gap:16px}.player-controls button{width:49px;height:49px;min-width:49px;padding:4px;border-radius:50%;background:#fffffff5;border:1px solid white;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:21px;text-transform:none;letter-spacing:0}.player-controls button span{font:700 9px Arial,sans-serif;color:#111}.player-controls button.liked{color:#e53935;background:white}.player-controls button:active{transform:scale(.94)}
+.comment-box{display:none;position:absolute;z-index:8;left:0;right:0;bottom:0;max-height:58dvh;overflow:auto;margin:0;padding:15px;background:#080808f5;border-top:1px solid var(--gold);border-radius:16px 16px 0 0}.comment-box.comments-open{display:block}.comment-box textarea{min-height:65px}
+@media(max-width:650px){header{padding:13px}.logo{font-size:22px;letter-spacing:2px}header small{font-size:8px}nav{padding:9px;gap:6px}nav button{padding:9px 11px;font-size:10px}main{padding:14px 12px 38px}.hero{padding:29px 21px}.cards{grid-template-columns:1fr}.poster{height:210px}.player-controls{right:8px;bottom:22%}}
+@media(orientation:landscape){.immersive-player video{object-fit:contain}.player-controls{right:18px}}
 </style>
 </head>
 <body>
 <header><div class="logo">EMCONFLIX</div><small>PREMIUM SHORT DRAMAS</small></header>
 <nav>
- <button onclick="page('home')">Home</button><button onclick="page('explore')">Explore</button>
- <button onclick="page('library')">My Library</button><button onclick="page('account')">Account</button>
- <button id="adminNav" class="hidden" onclick="page('admin')">Creator Studio</button>
+<button onclick="page('home')">Home</button><button onclick="page('explore')">Explore</button><button onclick="page('library')">My Library</button><button onclick="page('account')">Account</button><button id="adminNav" class="hidden" onclick="page('admin')">Creator Studio</button>
 </nav>
 <main>
-<section id="home" class="show">
- <div class="hero"><small>WELCOME TO EMCONFLIX</small><h1>Stories That Keep You Watching.</h1>
- <p>Discover original short dramas and unforgettable stories.</p><button class="primary" onclick="page('explore')">Explore Dramas</button></div>
- <h2>Featured Dramas</h2><div id="homeCards" class="cards"></div>
-</section>
+<section id="home" class="show"><div class="hero"><small>WELCOME TO EMCONFLIX</small><h1>Stories That Keep You Watching.</h1><p>Discover original short dramas and unforgettable stories.</p><button class="primary" onclick="page('explore')">Explore Dramas</button></div><h2>Featured Dramas</h2><div id="homeCards" class="cards"></div></section>
 <section id="explore"><h2>Explore Dramas</h2><input id="search" placeholder="Search dramas..." oninput="renderDramas()"><div id="exploreCards" class="cards"></div></section>
-<section id="watch">
- <button onclick="stopActiveVideo();page('explore')">← Back to Dramas</button>
- <h2 id="watchTitle"></h2><p id="watchSynopsis" class="muted"></p>
- <div class="social-row"><button id="dramaLikeButton" class="like-btn" onclick="toggleDramaLike()">♡ Like <span id="dramaLikeCount">0</span></button><button onclick="shareCurrentDrama()">📤 Share Drama</button></div>
- <div id="videoArea"></div><h3>Episodes</h3><div id="episodeList"></div>
-</section>
-<section id="library"><h2>My Library</h2><p id="libraryMessage">Log in to access your account.</p><p class="muted">Your personal drama library.</p></section>
-<section id="account">
- <h2>EMCONFLIX Account</h2><p id="accountStatus">Checking account...</p>
- <div id="authForm"><input id="email" type="email" placeholder="Email address"><input id="password" type="password" placeholder="Password">
- <div class="row"><button class="primary" onclick="login()">Login</button><button onclick="signup()">Create Account</button></div></div>
- <button id="logoutButton" class="hidden" onclick="logout()">Logout</button><p id="authMessage" class="status"></p>
-</section>
-<section id="admin">
- <h2>Creator Studio</h2><p id="ownerStatus" class="status">Checking Owner access...</p>
- <div id="creatorArea" class="hidden">
-  <div class="panel"><h3 id="dramaFormTitle">Add New Drama</h3>
-   <input id="dramaTitle" placeholder="Drama title"><textarea id="dramaSynopsis" placeholder="Drama synopsis"></textarea>
-   <input id="dramaGenre" placeholder="Genre"><input id="dramaPoster" placeholder="Poster image URL (optional)">
-   <label>Drama status</label><select id="dramaStatus"><option value="draft">Draft</option><option value="published">Published</option></select>
-   <div class="row"><button class="primary" onclick="saveDrama()">Save Drama</button><button onclick="clearDramaForm()">Clear</button></div><p id="dramaMessage" class="status"></p>
-  </div>
-  <h3>Your Dramas</h3><div id="adminDramas"></div>
-  <div id="episodePanel" class="panel hidden"><h3 id="episodeFormTitle">Add Episode</h3><p id="selectedDramaName"></p>
-   <input id="episodeNumber" type="number" min="1" placeholder="Episode number"><input id="episodeTitle" placeholder="Episode title">
-   <textarea id="episodeSynopsis" placeholder="Episode description"></textarea><label>Choose video file</label>
-   <input id="episodeFile" type="file" accept="video/*"><label>Episode status</label>
-   <select id="episodeStatus"><option value="draft">Draft</option><option value="published">Published</option></select>
-   <label><input id="episodeFree" type="checkbox" checked style="width:auto"> Free episode</label>
-   <div class="row"><button class="primary" onclick="saveEpisode()">Upload Episode</button><button onclick="closeEpisodePanel()">Close</button></div>
-   <p id="episodeMessage" class="status"></p><div id="adminEpisodes"></div>
-  </div>
- </div>
-</section>
+<section id="watch"><button onclick="closePlayer('explore')">← Back to Dramas</button><h2 id="watchTitle"></h2><p id="watchSynopsis" class="muted"></p><div class="row"><button id="dramaLikeButton" onclick="toggleDramaLike()">♡ Like <span id="dramaLikeCount">0</span></button><button onclick="shareCurrentDrama()">Share Drama</button></div><div id="videoArea"></div><h3>Episodes</h3><div id="episodeList"></div></section>
+<section id="library"><h2>My Library</h2><p id="libraryMessage" class="muted">Log in to access your library.</p><h3>Liked Dramas</h3><div id="libraryCards" class="cards"></div><h3>Recently Watched</h3><div id="historyList"></div></section>
+<section id="account"><h2>EMCONFLIX Account</h2><p id="accountStatus">Checking account...</p><div id="authForm"><input id="email" type="email" placeholder="Email address"><input id="password" type="password" placeholder="Password"><div class="row"><button class="primary" onclick="login()">Login</button><button onclick="signup()">Create Account</button></div></div><button id="logoutButton" class="hidden" onclick="logout()">Logout</button><p id="authMessage" class="status"></p></section>
+<section id="admin"><h2>Creator Studio</h2><p id="ownerStatus" class="status">Checking Owner access...</p><div id="creatorArea" class="hidden">
+<div class="panel"><h3 id="dramaFormTitle">Add New Drama</h3><input id="dramaTitle" placeholder="Drama title"><textarea id="dramaSynopsis" placeholder="Drama synopsis"></textarea><input id="dramaGenre" placeholder="Genre"><input id="dramaPoster" placeholder="Poster image URL (optional)"><label>Drama status</label><select id="dramaStatus"><option value="draft">Draft</option><option value="published">Published</option></select><div class="row"><button class="primary" onclick="saveDrama()">Save Drama</button><button onclick="clearDramaForm()">Clear</button></div><p id="dramaMessage" class="status"></p></div>
+<h3>Your Dramas</h3><div id="adminDramas"></div>
+<div id="episodePanel" class="panel hidden"><h3 id="episodeFormTitle">Add Episode</h3><p id="selectedDramaName"></p><input id="episodeNumber" type="number" min="1" placeholder="Episode number"><input id="episodeTitle" placeholder="Episode title"><textarea id="episodeSynopsis" placeholder="Episode description"></textarea><label>Choose video file (leave empty to keep current video when editing)</label><input id="episodeFile" type="file" accept="video/*"><label>Episode status</label><select id="episodeStatus"><option value="draft">Draft</option><option value="published">Published</option></select><label><input id="episodeFree" type="checkbox" checked style="width:auto"> Free episode</label><div class="row"><button class="primary" onclick="saveEpisode()">Save Episode</button><button onclick="resetEpisodeForm()">Clear Form</button><button onclick="closeEpisodePanel()">Close</button></div><p id="episodeMessage" class="status"></p><div id="adminEpisodes"></div></div>
+</div></section>
 </main>
 <script>
 const SUPABASE_URL="https://jiwsutakxoltlienwmtw.supabase.co";
 const SUPABASE_KEY="sb_publishable_KQIX92Ga9AdgkI0hMYSfjg_NUg8ZhdA";
 const BUCKET="emconflix-videos";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,isOwner=false,selectedDramaId=null,editingDramaId=null,activeVideo=null;
-let currentDramaId=null,currentDrama=null,currentEpisodes=[],currentEpisodeIndex=-1,currentEpisodeId=null;
-let touchStartY=0;
-
-function page(id){
- document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));
- document.getElementById(id).classList.add("show");
- if(id==="home"||id==="explore")renderDramas();
- if(id==="admin")loadAdmin();
-}
-function msg(id,text){document.getElementById(id).textContent=text}
-async function checkOwner(){
- isOwner=false;if(!currentUser)return;
- try{const {data,error}=await db.rpc("is_owner");if(error)throw error;isOwner=data===true}
- catch(e){console.error("Owner verification:",e.message)}
-}
-function updateAccount(){
- document.getElementById("accountStatus").textContent=currentUser?"Logged in as: "+currentUser.email:"You are not logged in.";
- document.getElementById("authForm").classList.toggle("hidden",!!currentUser);
- document.getElementById("logoutButton").classList.toggle("hidden",!currentUser);
- document.getElementById("adminNav").classList.toggle("hidden",!isOwner);
- document.getElementById("libraryMessage").textContent=currentUser?"Logged in as: "+currentUser.email:"Please log in first.";
-}
-async function refreshSession(){
- const {data,error}=await db.auth.getSession();if(error)throw error;
- currentUser=data.session?.user||null;await checkOwner();updateAccount();
-}
-async function signup(){
- const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
- if(!email||password.length<6){msg("authMessage","Enter a valid email and password of at least 6 characters.");return}
- msg("authMessage","Creating account...");const {data,error}=await db.auth.signUp({email,password});
- if(error){msg("authMessage",error.message);return}
- if(data.session){currentUser=data.user;await checkOwner();updateAccount()}
- msg("authMessage",data.session?"Account created successfully!":"Account created. Please log in.");
-}
-async function login(){
- const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
- if(!email||!password){msg("authMessage","Enter your email and password.");return}
- msg("authMessage","Signing in...");const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg("authMessage",error.message);return}
- currentUser=data.user;await checkOwner();updateAccount();msg("authMessage","Welcome to EMCONFLIX!");
-}
-async function logout(){
- const {error}=await db.auth.signOut();if(error){msg("authMessage",error.message);return}
- currentUser=null;isOwner=false;updateAccount();msg("authMessage","Successfully logged out.");stopActiveVideo();page("home");
-}
-db.auth.onAuthStateChange((event,session)=>{
- currentUser=session?.user||null;
- setTimeout(async()=>{await checkOwner();updateAccount()},0);
-});
-
-/* DRAMAS */
-async function loadPublishedDramas(){
- const {data,error}=await db.from("dramas").select("*").eq("status","published").order("created_at",{ascending:false});
- if(error){console.error(error.message);return []}return data||[];
-}
-async function getDramaLikeStats(dramaId){
- const {count,error}=await db.from("favorites").select("*",{count:"exact",head:true}).eq("drama_id",dramaId);
- if(error){console.error("Like count:",error.message);return {count:0,liked:false}}
- let liked=false;
- if(currentUser){
-  const {data}=await db.from("favorites").select("drama_id").eq("drama_id",dramaId).eq("user_id",currentUser.id).maybeSingle();
-  liked=!!data;
- }
- return {count:count||0,liked};
-}
-function makeDramaCard(d){
- const card=document.createElement("div");card.className="card";
- const poster=document.createElement("div");poster.className="poster";
- if(d.poster_url){const img=document.createElement("img");img.src=d.poster_url;img.alt=d.title;poster.appendChild(img)}else poster.textContent="🎬";
- const title=document.createElement("h3");title.textContent=d.title;
- const genre=document.createElement("small");genre.textContent=d.genre||"Drama";
- const desc=document.createElement("p");desc.textContent=d.synopsis||"";
- const btn=document.createElement("button");btn.className="primary";btn.textContent="Watch Now";btn.onclick=()=>watchDrama(d.id);
- card.append(poster,title,genre,desc,btn);return card;
-}
-async function renderDramas(){
- const list=await loadPublishedDramas(),query=(document.getElementById("search")?.value||"").toLowerCase();
- const filtered=list.filter(d=>(d.title||"").toLowerCase().includes(query)||(d.genre||"").toLowerCase().includes(query));
- ["homeCards","exploreCards"].forEach(id=>{
-  const box=document.getElementById(id);box.replaceChildren();filtered.forEach(d=>box.appendChild(makeDramaCard(d)));
-  if(!filtered.length)box.textContent="No published dramas available yet.";
- });
-}
-async function watchDrama(id){
- const {data:d,error}=await db.from("dramas").select("*").eq("id",id).eq("status","published").single();
- if(error){alert(error.message);return}
- currentDramaId=id;currentDrama=d;currentEpisodeId=null;currentEpisodeIndex=-1;
- document.getElementById("watchTitle").textContent=d.title;
- document.getElementById("watchSynopsis").textContent=d.synopsis||"";
- document.getElementById("videoArea").replaceChildren();
- await refreshDramaLikeButton();
- const box=document.getElementById("episodeList");box.textContent="Loading episodes...";
- const {data:eps,error:epError}=await db.from("episodes").select("*").eq("drama_id",id).eq("status","published").order("episode_number");
- box.replaceChildren();currentEpisodes=eps||[];
- if(epError)box.textContent=epError.message;
- else if(!currentEpisodes.length)box.textContent="No published episodes yet.";
- else currentEpisodes.forEach((ep,index)=>{
-  const item=document.createElement("div");item.className="episode";
-  const name=document.createElement("strong");name.textContent="Episode "+ep.episode_number+": "+ep.title;
-  const btn=document.createElement("button");btn.className="primary";btn.textContent="Play Episode";btn.onclick=()=>playEpisode(index);
-  item.append(name,btn);box.appendChild(item);
- });
- page("watch");
- if(currentEpisodes.length) await playEpisode(0);
-}
-async function refreshDramaLikeButton(){
- if(!currentDramaId)return;
- const stats=await getDramaLikeStats(currentDramaId);
- const btn=document.getElementById("dramaLikeButton");
- btn.classList.toggle("liked",stats.liked);
- btn.innerHTML=(stats.liked?"♥ Unlike ":"♡ Like ")+`<span id="dramaLikeCount">${stats.count}</span>`;
-}
-async function toggleDramaLike(){
- if(!currentUser){alert("Please log in to like this drama.");page("account");return}
- if(!currentDramaId)return;
- const {data:existing,error:findError}=await db.from("favorites").select("drama_id").eq("user_id",currentUser.id).eq("drama_id",currentDramaId).maybeSingle();
- if(findError){alert("Unable to check like: "+findError.message);return}
- let result;
- if(existing)result=await db.from("favorites").delete().eq("user_id",currentUser.id).eq("drama_id",currentDramaId);
- else result=await db.from("favorites").insert({user_id:currentUser.id,drama_id:currentDramaId});
- if(result.error){alert("Like update failed: "+result.error.message);return}
- await refreshDramaLikeButton();
-}
-async function shareCurrentDrama(){
- if(!currentDrama)return;
- const shareData={title:currentDrama.title||"EMCONFLIX",text:"Watch "+currentDrama.title+" on EMCONFLIX",url:location.href};
- try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.text+" - "+shareData.url);alert("Drama link copied. You can paste it in Messenger or Facebook.")}else alert("Sharing is not supported on this browser.")}catch(e){if(e.name!=="AbortError")alert("Unable to share right now.")}
-}
-
-/* VERTICAL EPISODE PLAYER + COMMENTS */
-function stopActiveVideo(){
- document.body.classList.remove("player-open");
- if(activeVideo){activeVideo.pause();activeVideo.removeAttribute("src");activeVideo.load();activeVideo=null}
-}
-async function playEpisode(index){
- if(index<0||index>=currentEpisodes.length)return;
- currentEpisodeIndex=index;const ep=currentEpisodes[index];currentEpisodeId=ep.id;
- const area=document.getElementById("videoArea");area.textContent="Preparing video...";
- stopActiveVideo();
- const {data,error}=await db.storage.from(BUCKET).createSignedUrl(ep.video_storage_key,3600);
- if(error){area.textContent="Unable to play video: "+error.message;return}
- const shell=document.createElement("div");shell.className="player-shell immersive-player";
- const top=document.createElement("div");top.className="player-top";
- const caption=document.createElement("div");caption.className="player-caption";
- caption.textContent=(currentDrama?.title||"Drama")+" • Episode "+ep.episode_number+": "+ep.title;
- const exit=document.createElement("button");exit.textContent="✕ Close";exit.onclick=()=>{stopActiveVideo();page("explore")};
- top.append(caption,exit);
- const video=document.createElement("video");video.controls=false;video.playsInline=true;video.preload="metadata";video.src=data.signedUrl;
- activeVideo=video;video.addEventListener("click",()=>{if(video.paused)video.play().catch(()=>{});else video.pause()});video.addEventListener("ended",()=>{if(currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1)});
- const controls=document.createElement("div");controls.className="player-controls";
- const like=document.createElement("button");like.type="button";like.innerHTML='♡<span>Like</span>';like.setAttribute("aria-label","Like drama");like.onclick=e=>{e.stopPropagation();toggleDramaLike().then(refreshImmersiveLike)};
- const commentsBtn=document.createElement("button");commentsBtn.type="button";commentsBtn.innerHTML='▤<span>Comment</span>';commentsBtn.setAttribute("aria-label","Open comments");
- const shareBtn=document.createElement("button");shareBtn.type="button";shareBtn.innerHTML='↗<span>Share</span>';shareBtn.setAttribute("aria-label","Share episode");shareBtn.onclick=e=>{e.stopPropagation();shareCurrentEpisode(ep)};
- controls.append(like,commentsBtn,shareBtn);
- const commentSection=document.createElement("div");commentSection.className="comment-box";
- commentsBtn.onclick=e=>{e.stopPropagation();commentSection.classList.toggle("comments-open")};
- const heading=document.createElement("h3");heading.textContent="Comments";
- const counter=document.createElement("small");counter.id="commentCounter";counter.textContent="Loading comments...";
- const form=document.createElement("div");form.id="commentForm";
- const input=document.createElement("textarea");input.id="newCommentText";input.placeholder=currentUser?"Write a comment...":"Log in to write a comment";
- input.disabled=!currentUser;input.maxLength=1000;
- const submit=document.createElement("button");submit.className="primary";submit.textContent="Post Comment";submit.disabled=!currentUser;
- submit.onclick=()=>postComment(ep.id);
- form.append(input,submit);
- const list=document.createElement("div");list.id="commentList";
- commentSection.append(heading,counter,form,list);
- shell.append(video,top,controls,commentSection);area.replaceChildren(shell);
- document.body.classList.add("player-open");
- refreshImmersiveLike();
- shell.addEventListener("touchstart",e=>{touchStartY=e.changedTouches[0].screenY},{passive:true});
- shell.addEventListener("touchend",e=>{
-  if(e.target.closest(".player-controls,.comment-box,.player-top"))return;
-  const delta=touchStartY-e.changedTouches[0].screenY;
-  if(delta>65&&currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1);
-  else if(delta< -65&&currentEpisodeIndex>0)playEpisode(currentEpisodeIndex-1);
- },{passive:true});
- video.play().catch(()=>{
-  const playPrompt=document.createElement("button");playPrompt.className="primary";playPrompt.textContent="▶ Tap to Play";
-  playPrompt.style.cssText="position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:28px;padding:15px 22px";
-  playPrompt.onclick=()=>{video.play().then(()=>playPrompt.remove()).catch(()=>{playPrompt.textContent="Tap to try again"})};shell.appendChild(playPrompt);
- });
- await loadComments(ep.id);
-}
-async function refreshImmersiveLike(){
- const btn=document.querySelector(".immersive-player .player-controls button[aria-label='Like drama']");
- if(!btn||!currentDramaId)return;
- const stats=await getDramaLikeStats(currentDramaId);
- btn.classList.toggle("liked",stats.liked);
- btn.innerHTML=(stats.liked?"♥":"♡")+"<span>Like</span>";
-}
-async function shareCurrentEpisode(ep){
- const url=location.href+"#episode-"+ep.id;
- const title=(currentDrama?.title||"EMCONFLIX")+" - Episode "+ep.episode_number;
- try{if(navigator.share)await navigator.share({title,text:"Watch "+title+" on EMCONFLIX",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(title+" "+url);alert("Episode link copied. Paste it in Messenger or Facebook.")}else alert("Sharing is not supported on this browser.")}catch(e){if(e.name!=="AbortError")alert("Unable to share right now.")}
-}
-async function loadComments(episodeId){
- const counter=document.getElementById("commentCounter"),list=document.getElementById("commentList");
- if(!counter||!list)return;
- const {data,error}=await db.from("comments").select("id,user_id,episode_id,comment_text,created_at").eq("episode_id",episodeId).order("created_at",{ascending:false});
- if(error){counter.textContent="Comments unavailable.";list.textContent=error.message;return}
- counter.textContent=(data?.length||0)+" comments";list.replaceChildren();
- if(!data?.length){list.textContent="No comments yet. Be the first to comment!";return}
- data.forEach(c=>{
-  const item=document.createElement("div");item.className="comment";
-  const meta=document.createElement("div");meta.className="comment-meta";
-  const who=document.createElement("small");who.textContent=c.user_id===currentUser?.id?"You":"EMCONFLIX Viewer";
-  const when=document.createElement("small");when.textContent=new Date(c.created_at).toLocaleString();
-  meta.append(who,when);
-  const body=document.createElement("p");body.textContent=c.comment_text;
-  item.append(meta,body);
-  if(currentUser&&c.user_id===currentUser.id){
-   const actions=document.createElement("div");actions.className="comment-actions";
-   const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>editComment(c);
-   const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>deleteComment(c);
-   actions.append(edit,del);item.append(actions);
-  }
-  list.append(item);
- });
-}
-async function postComment(episodeId){
- if(!currentUser){alert("Please log in to comment.");return}
- const input=document.getElementById("newCommentText"),comment_text=input.value.trim();
- if(!comment_text){alert("Please write a comment first.");return}
- const {error}=await db.from("comments").insert({user_id:currentUser.id,episode_id:episodeId,comment_text});
- if(error){alert("Comment failed: "+error.message);return}
- input.value="";await loadComments(episodeId);
-}
-async function editComment(c){
- const updated=prompt("Edit your comment:",c.comment_text);if(updated===null)return;
- const comment_text=updated.trim();if(!comment_text||comment_text.length>1000){alert("Comment must be 1 to 1000 characters.");return}
- const {error}=await db.from("comments").update({comment_text}).eq("id",c.id).eq("user_id",currentUser.id);
- if(error){alert("Update failed: "+error.message);return}await loadComments(c.episode_id);
-}
-async function deleteComment(c){
- if(!confirm("Delete this comment?"))return;
- const {error}=await db.from("comments").delete().eq("id",c.id).eq("user_id",currentUser.id);
- if(error){alert("Delete failed: "+error.message);return}await loadComments(c.episode_id);
-}
-
-/* CREATOR STUDIO */
-async function loadAdmin(){
- await refreshSession();const area=document.getElementById("creatorArea");
- if(!currentUser){area.classList.add("hidden");msg("ownerStatus","Please log in first.");return}
- if(!isOwner){area.classList.add("hidden");msg("ownerStatus","Access denied. Owner account required.");return}
- msg("ownerStatus","Owner verified: "+currentUser.email);area.classList.remove("hidden");await loadAdminDramas();
-}
-async function loadAdminDramas(){
- const {data,error}=await db.from("dramas").select("*").order("created_at",{ascending:false});
- const box=document.getElementById("adminDramas");box.replaceChildren();if(error){box.textContent=error.message;return}
- (data||[]).forEach(d=>{
-  const panel=document.createElement("div");panel.className="panel";
-  const title=document.createElement("h3");title.textContent=d.title;
-  const info=document.createElement("p");info.textContent=(d.genre||"Drama")+" | "+d.status;
-  const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>editDrama(d);
-  const eps=document.createElement("button");eps.textContent="Manage Episodes";eps.onclick=()=>openEpisodePanel(d);
-  const pub=document.createElement("button");pub.textContent=d.status==="published"?"Unpublish":"Publish";pub.onclick=()=>toggleDrama(d);
-  const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>deleteDrama(d);
-  const row=document.createElement("div");row.className="row";row.append(edit,eps,pub,del);panel.append(title,info,row);box.appendChild(panel);
- });
-}
-function clearDramaForm(){
- editingDramaId=null;["dramaTitle","dramaSynopsis","dramaGenre","dramaPoster"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("dramaStatus").value="draft";document.getElementById("dramaFormTitle").textContent="Add New Drama";
-}
-function editDrama(d){
- editingDramaId=d.id;document.getElementById("dramaTitle").value=d.title||"";
- document.getElementById("dramaSynopsis").value=d.synopsis||"";document.getElementById("dramaGenre").value=d.genre||"";
- document.getElementById("dramaPoster").value=d.poster_url||"";document.getElementById("dramaStatus").value=d.status||"draft";
- document.getElementById("dramaFormTitle").textContent="Edit Drama";window.scrollTo({top:0,behavior:"smooth"});
-}
-async function saveDrama(){
- if(!isOwner||!currentUser){msg("dramaMessage","Owner access required.");return}
- const title=document.getElementById("dramaTitle").value.trim();if(!title){msg("dramaMessage","Drama title is required.");return}
- const record={title,synopsis:document.getElementById("dramaSynopsis").value.trim(),genre:document.getElementById("dramaGenre").value.trim(),poster_url:document.getElementById("dramaPoster").value.trim()||null,status:document.getElementById("dramaStatus").value};
- let result;if(editingDramaId)result=await db.from("dramas").update(record).eq("id",editingDramaId);
- else{record.created_by=currentUser.id;result=await db.from("dramas").insert(record)}
- if(result.error){msg("dramaMessage",result.error.message);return}
- msg("dramaMessage","Drama saved successfully.");clearDramaForm();await loadAdminDramas();await renderDramas();
-}
-async function toggleDrama(d){
- const next=d.status==="published"?"draft":"published";const {error}=await db.from("dramas").update({status:next}).eq("id",d.id);
- if(error){alert(error.message);return}await loadAdminDramas();await renderDramas();
-}
-async function deleteDrama(d){
- if(!isOwner||!confirm("Delete "+d.title+" and its episodes?"))return;
- const {data:eps,error:readError}=await db.from("episodes").select("video_storage_key").eq("drama_id",d.id);
- if(readError){alert(readError.message);return}
- const keys=(eps||[]).map(e=>e.video_storage_key).filter(Boolean);
- if(keys.length){const {error}=await db.storage.from(BUCKET).remove(keys);if(error){alert("Video deletion failed: "+error.message);return}}
- const {error}=await db.from("dramas").delete().eq("id",d.id);if(error){alert(error.message);return}
- await loadAdminDramas();await renderDramas();
-}
-
-/* EPISODES ADMIN */
-function openEpisodePanel(d){
- selectedDramaId=d.id;document.getElementById("selectedDramaName").textContent="Drama: "+d.title;
- document.getElementById("episodePanel").classList.remove("hidden");
- ["episodeNumber","episodeTitle","episodeSynopsis","episodeFile"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("episodeStatus").value="draft";document.getElementById("episodeFree").checked=true;
- msg("episodeMessage","");loadAdminEpisodes();document.getElementById("episodePanel").scrollIntoView({behavior:"smooth"});
-}
-function closeEpisodePanel(){document.getElementById("episodePanel").classList.add("hidden");selectedDramaId=null}
-async function loadAdminEpisodes(){
- if(!selectedDramaId)return;const box=document.getElementById("adminEpisodes");box.textContent="Loading...";
- const {data,error}=await db.from("episodes").select("*").eq("drama_id",selectedDramaId).order("episode_number");
- box.replaceChildren();if(error){box.textContent=error.message;return}
- (data||[]).forEach(ep=>{
-  const item=document.createElement("div");item.className="episode";
-  const title=document.createElement("strong");title.textContent="Episode "+ep.episode_number+": "+ep.title+" ("+ep.status+")";
-  const row=document.createElement("div");row.className="row";
-  const pub=document.createElement("button");pub.textContent=ep.status==="published"?"Unpublish":"Publish";pub.onclick=()=>toggleEpisode(ep);
-  const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>deleteEpisode(ep);
-  row.append(pub,del);item.append(title,row);box.appendChild(item);
- });
-}
-async function saveEpisode(){
- if(!isOwner||!currentUser||!selectedDramaId){msg("episodeMessage","Owner access required.");return}
- const number=Number(document.getElementById("episodeNumber").value),title=document.getElementById("episodeTitle").value.trim(),file=document.getElementById("episodeFile").files[0];
- if(!Number.isInteger(number)||number<1||!title){msg("episodeMessage","Enter a valid episode number and title.");return}
- if(!file){msg("episodeMessage","Please select a video file.");return}
- if(file.size>500*1024*1024){msg("episodeMessage","Maximum upload size is 500 MB.");return}
- msg("episodeMessage","Uploading video...");
- const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),storageKey=currentUser.id+"/"+selectedDramaId+"/"+crypto.randomUUID()+"-"+safeName;
- const {error:uploadError}=await db.storage.from(BUCKET).upload(storageKey,file,{contentType:file.type||"application/octet-stream",upsert:false});
- if(uploadError){msg("episodeMessage","Upload failed: "+uploadError.message);return}
- const record={drama_id:selectedDramaId,episode_number:number,title,synopsis:document.getElementById("episodeSynopsis").value.trim(),video_storage_key:storageKey,status:document.getElementById("episodeStatus").value,is_free:document.getElementById("episodeFree").checked};
- const {error}=await db.from("episodes").insert(record);
- if(error){await db.storage.from(BUCKET).remove([storageKey]);msg("episodeMessage","Database save failed: "+error.message);return}
- msg("episodeMessage","Episode uploaded successfully!");
- ["episodeNumber","episodeTitle","episodeSynopsis","episodeFile"].forEach(id=>document.getElementById(id).value="");await loadAdminEpisodes();
-}
-async function toggleEpisode(ep){
- if(!isOwner)return;const next=ep.status==="published"?"draft":"published";
- const {error}=await db.from("episodes").update({status:next}).eq("id",ep.id);
- if(error){alert(error.message);return}await loadAdminEpisodes();
-}
-async function deleteEpisode(ep){
- if(!isOwner||!confirm("Delete this episode?"))return;
- if(ep.video_storage_key){const {error:storageError}=await db.storage.from(BUCKET).remove([ep.video_storage_key]);if(storageError){alert(storageError.message);return}}
- const {error}=await db.from("episodes").delete().eq("id",ep.id);if(error){alert(error.message);return}await loadAdminEpisodes();
-}
-async function initialize(){try{await refreshSession();await renderDramas()}catch(error){console.error(error);msg("authMessage",error.message)}}
+let currentUser=null,isOwner=false,selectedDramaId=null,editingDramaId=null,editingEpisodeId=null,activeVideo=null;
+let currentDramaId=null,currentDrama=null,currentEpisodes=[],currentEpisodeIndex=-1,currentEpisodeId=null,touchStartY=0;
+const $=id=>document.getElementById(id);
+function msg(id,text){$(id).textContent=text}
+function page(id){if(document.body.classList.contains("player-open"))stopActiveVideo();document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));$(id).classList.add("show");if(id==="home"||id==="explore")renderDramas();if(id==="library")loadLibrary();if(id==="admin")loadAdmin()}
+function showError(prefix,error){console.error(prefix,error);alert(prefix+": "+(error?.message||error))}
+async function checkOwner(){isOwner=false;if(!currentUser)return;try{const {data,error}=await db.rpc("is_owner");if(error)throw error;isOwner=data===true}catch(e){console.error("Owner verification:",e.message)}}
+function updateAccount(){$("accountStatus").textContent=currentUser?"Logged in as: "+currentUser.email:"You are not logged in.";$("authForm").classList.toggle("hidden",!!currentUser);$("logoutButton").classList.toggle("hidden",!currentUser);$("adminNav").classList.toggle("hidden",!isOwner);$("libraryMessage").textContent=currentUser?"Logged in as: "+currentUser.email:"Please log in to see your personal library."}
+async function refreshSession(){const {data,error}=await db.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;await checkOwner();updateAccount()}
+async function signup(){const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<6){msg("authMessage","Enter a valid email and password of at least 6 characters.");return}msg("authMessage","Creating account...");const {data,error}=await db.auth.signUp({email,password});if(error){msg("authMessage",error.message);return}if(data.session){currentUser=data.user;await checkOwner();updateAccount()}msg("authMessage",data.session?"Account created successfully!":"Account created. Please log in.")}
+async function login(){const email=$("email").value.trim(),password=$("password").value;if(!email||!password){msg("authMessage","Enter your email and password.");return}msg("authMessage","Signing in...");const {data,error}=await db.auth.signInWithPassword({email,password});if(error){msg("authMessage",error.message);return}currentUser=data.user;await checkOwner();updateAccount();msg("authMessage","Welcome to EMCONFLIX!")}
+async function logout(){const {error}=await db.auth.signOut();if(error){msg("authMessage",error.message);return}currentUser=null;isOwner=false;stopActiveVideo();updateAccount();msg("authMessage","Successfully logged out.");page("home")}
+db.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setTimeout(async()=>{await checkOwner();updateAccount()},0)});
+async function loadPublishedDramas(){const {data,error}=await db.from("dramas").select("*").eq("status","published").order("created_at",{ascending:false});if(error){console.error(error.message);return []}return data||[]}
+async function makeDramaCard(d){const card=document.createElement("div");card.className="card";const poster=document.createElement("div");poster.className="poster";if(d.poster_url){const img=document.createElement("img");img.src=d.poster_url;img.alt=d.title;img.onerror=()=>{poster.textContent="🎬"};poster.append(img)}else poster.textContent="🎬";const title=document.createElement("h3");title.textContent=d.title;const genre=document.createElement("small");genre.textContent=d.genre||"Drama";const desc=document.createElement("p");desc.textContent=d.synopsis||"";const btn=document.createElement("button");btn.className="primary";btn.textContent="Watch Now";btn.onclick=()=>watchDrama(d.id);card.append(poster,title,genre,desc,btn);return card}
+async function renderDramas(){const list=await loadPublishedDramas(),query=($("search")?.value||"").toLowerCase();const filtered=list.filter(d=>(d.title||"").toLowerCase().includes(query)||(d.genre||"").toLowerCase().includes(query));for(const id of ["homeCards","exploreCards"]){const box=$(id);box.replaceChildren();for(const d of filtered)box.append(await makeDramaCard(d));if(!filtered.length)box.textContent="No published dramas available yet."}}
+async function watchDrama(id){const {data:d,error}=await db.from("dramas").select("*").eq("id",id).eq("status","published").single();if(error){showError("Unable to open drama",error);return}stopActiveVideo();currentDramaId=id;currentDrama=d;currentEpisodeId=null;currentEpisodeIndex=-1;$("watchTitle").textContent=d.title;$("watchSynopsis").textContent=d.synopsis||"";$("videoArea").replaceChildren();await refreshDramaLikeButton();const box=$("episodeList");box.textContent="Loading episodes...";const {data:eps,error:epError}=await db.from("episodes").select("*").eq("drama_id",id).eq("status","published").order("episode_number");box.replaceChildren();currentEpisodes=eps||[];if(epError)box.textContent=epError.message;else if(!currentEpisodes.length)box.textContent="No published episodes yet.";else{const counts=await getCommentCounts(currentEpisodes.map(e=>e.id));currentEpisodes.forEach((ep,index)=>{const item=document.createElement("div");item.className="episode";const name=document.createElement("strong");name.textContent="Episode "+ep.episode_number+": "+ep.title+" · "+(counts[ep.id]||0)+" comments";const btn=document.createElement("button");btn.className="primary";btn.textContent="Play Episode";btn.onclick=()=>playEpisode(index);item.append(name,btn);box.append(item)})}document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));$("watch").classList.add("show");if(currentEpisodes.length)await playEpisode(0)}
+async function getCommentCounts(ids){if(!ids.length)return {};const {data,error}=await db.from("comments").select("episode_id").in("episode_id",ids);if(error){console.warn("Comment counts unavailable",error.message);return {}}return(data||[]).reduce((a,c)=>(a[c.episode_id]=(a[c.episode_id]||0)+1,a),{})}
+async function getDramaLikeStats(id){const {count,error}=await db.from("favorites").select("*",{count:"exact",head:true}).eq("drama_id",id);if(error){console.error("Like count:",error.message);return{count:0,liked:false}}let liked=false;if(currentUser){const {data}=await db.from("favorites").select("drama_id").eq("drama_id",id).eq("user_id",currentUser.id).maybeSingle();liked=!!data}return{count:count||0,liked}}
+async function refreshDramaLikeButton(){if(!currentDramaId)return;const s=await getDramaLikeStats(currentDramaId),b=$("dramaLikeButton");b.classList.toggle("liked",s.liked);b.innerHTML=(s.liked?"♥ Unlike ":"♡ Like ")+`<span id="dramaLikeCount">${s.count}</span>`}
+async function toggleDramaLike(){if(!currentUser){alert("Please log in to like this drama.");page("account");return}if(!currentDramaId)return;const {data:existing,error:findError}=await db.from("favorites").select("drama_id").eq("user_id",currentUser.id).eq("drama_id",currentDramaId).maybeSingle();if(findError){showError("Unable to check like",findError);return}const result=existing?await db.from("favorites").delete().eq("user_id",currentUser.id).eq("drama_id",currentDramaId):await db.from("favorites").insert({user_id:currentUser.id,drama_id:currentDramaId});if(result.error){showError("Like update failed",result.error);return}await refreshDramaLikeButton();await refreshImmersiveLike()}
+async function shareData(data){try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((data.text||data.title)+" "+(data.url||location.href));alert("Link copied. You can paste it in Messenger or Facebook.")}else alert("Sharing is not supported on this browser.")}catch(e){if(e.name!=="AbortError")alert("Unable to share right now.")}}
+function shareCurrentDrama(){if(currentDrama)shareData({title:currentDrama.title||"EMCONFLIX",text:"Watch "+currentDrama.title+" on EMCONFLIX",url:location.href})}
+function stopActiveVideo(){document.body.classList.remove("player-open");if(activeVideo){activeVideo.pause();activeVideo.removeAttribute("src");activeVideo.load();activeVideo=null}}
+function closePlayer(destination="explore"){stopActiveVideo();page(destination)}
+async function playEpisode(index){if(index<0||index>=currentEpisodes.length)return;currentEpisodeIndex=index;const ep=currentEpisodes[index];currentEpisodeId=ep.id;const area=$("videoArea");stopActiveVideo();area.textContent="Preparing video...";const {data,error}=await db.storage.from(BUCKET).createSignedUrl(ep.video_storage_key,3600);if(error){area.textContent="Unable to play video: "+error.message;return}
+const shell=document.createElement("div");shell.className="player-shell immersive-player";const top=document.createElement("div");top.className="player-top";const caption=document.createElement("div");caption.className="player-caption";caption.textContent=(currentDrama?.title||"Drama")+" · Episode "+ep.episode_number+": "+ep.title;const exit=document.createElement("button");exit.textContent="✕ Close";exit.onclick=()=>closePlayer("explore");top.append(caption,exit);
+const video=document.createElement("video");video.controls=false;video.playsInline=true;video.setAttribute("playsinline","");video.preload="metadata";video.src=data.signedUrl;activeVideo=video;video.addEventListener("click",()=>{if(video.paused)video.play().catch(()=>{});else video.pause()});video.addEventListener("ended",()=>{if(currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1)});video.addEventListener("error",()=>console.warn("Video playback error",video.error));
+const controls=document.createElement("div");controls.className="player-controls";const like=document.createElement("button");like.type="button";like.setAttribute("aria-label","Like drama");like.innerHTML='♡<span>Like</span>';like.onclick=e=>{e.stopPropagation();toggleDramaLike()};const commentsBtn=document.createElement("button");commentsBtn.type="button";commentsBtn.innerHTML='▤<span>Comment</span>';commentsBtn.setAttribute("aria-label","Open comments");const shareBtn=document.createElement("button");shareBtn.type="button";shareBtn.innerHTML='↗<span>Share</span>';shareBtn.onclick=e=>{e.stopPropagation();shareData({title:(currentDrama?.title||"EMCONFLIX")+" Episode "+ep.episode_number,text:"Watch this episode on EMCONFLIX",url:location.href.split("#")[0]+"#episode-"+ep.id})};controls.append(like,commentsBtn,shareBtn);
+const comments=document.createElement("div");comments.className="comment-box";commentsBtn.onclick=e=>{e.stopPropagation();comments.classList.toggle("comments-open")};const heading=document.createElement("h3");heading.textContent="Comments";const counter=document.createElement("small");counter.id="commentCounter";counter.textContent="Loading comments...";const form=document.createElement("div");const input=document.createElement("textarea");input.id="newCommentText";input.placeholder=currentUser?"Write a comment...":"Log in to write a comment";input.disabled=!currentUser;const submit=document.createElement("button");submit.className="primary";submit.textContent="Post Comment";submit.disabled=!currentUser;submit.onclick=()=>postComment(ep.id);form.append(input,submit);const list=document.createElement("div");list.id="commentList";comments.append(heading,counter,form,list);shell.append(video,top,controls,comments);area.replaceChildren(shell);document.body.classList.add("player-open");await refreshImmersiveLike();
+shell.addEventListener("touchstart",e=>{touchStartY=e.changedTouches[0].screenY},{passive:true});shell.addEventListener("touchend",e=>{if(e.target.closest(".player-controls,.comment-box,.player-top"))return;const delta=touchStartY-e.changedTouches[0].screenY;if(delta>65&&currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1);else if(delta< -65&&currentEpisodeIndex>0)playEpisode(currentEpisodeIndex-1)},{passive:true});
+video.play().catch(()=>{const prompt=document.createElement("button");prompt.className="primary";prompt.textContent="▶ Tap to Play";prompt.style.cssText="position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 20px;border-radius:30px";prompt.onclick=()=>video.play().then(()=>prompt.remove()).catch(()=>prompt.textContent="Tap to try again");shell.append(prompt)});await loadComments(ep.id);saveWatchHistory(ep.id)}
+async function refreshImmersiveLike(){const b=document.querySelector(".immersive-player .player-controls button[aria-label='Like drama']");if(!b||!currentDramaId)return;const s=await getDramaLikeStats(currentDramaId);b.classList.toggle("liked",s.liked);b.innerHTML=(s.liked?"♥":"♡")+"<span>Like</span>"}
+async function loadComments(id){const counter=$("commentCounter"),list=$("commentList");if(!counter||!list)return;const {data,error}=await db.from("comments").select("id,user_id,episode_id,comment_text,created_at").eq("episode_id",id).order("created_at",{ascending:false});if(error){counter.textContent="Comments unavailable.";list.textContent=error.message;return}counter.textContent=(data?.length||0)+" comments";list.replaceChildren();if(!data?.length){list.textContent="No comments yet. Be the first to comment!";return}data.forEach(c=>{const item=document.createElement("div");item.className="comment";const meta=document.createElement("div");meta.className="comment-meta";const who=document.createElement("small");who.textContent=c.user_id===currentUser?.id?"You":"EMCONFLIX Viewer";const when=document.createElement("small");when.textContent=new Date(c.created_at).toLocaleString();meta.append(who,when);const body=document.createElement("p");body.textContent=c.comment_text;item.append(meta,body);if(currentUser&&c.user_id===currentUser.id){const actions=document.createElement("div");actions.className="comment-actions";const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>editComment(c);const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>deleteComment(c);actions.append(edit,del);item.append(actions)}list.append(item)})}
+async function postComment(id){if(!currentUser){alert("Please log in to comment.");return}const input=$("newCommentText"),text=input?.value.trim();if(!text){alert("Please write a comment first.");return}const {error}=await db.from("comments").insert({user_id:currentUser.id,episode_id:id,comment_text:text});if(error){showError("Comment failed",error);return}input.value="";await loadComments(id);await refreshEpisodeCommentLabels()}
+async function editComment(c){const value=prompt("Edit your comment:",c.comment_text);if(value===null)return;const comment_text=value.trim();if(!comment_text||comment_text.length>1000){alert("Comment must be 1 to 1000 characters.");return}const {error}=await db.from("comments").update({comment_text}).eq("id",c.id).eq("user_id",currentUser.id);if(error){showError("Update failed",error);return}await loadComments(c.episode_id)}
+async function deleteComment(c){if(!confirm("Delete this comment?"))return;const {error}=await db.from("comments").delete().eq("id",c.id).eq("user_id",currentUser.id);if(error){showError("Delete failed",error);return}await loadComments(c.episode_id);await refreshEpisodeCommentLabels()}
+async function refreshEpisodeCommentLabels(){if(!currentEpisodes.length)return;const counts=await getCommentCounts(currentEpisodes.map(e=>e.id));document.querySelectorAll("#episodeList .episode").forEach((item,i)=>{const name=item.querySelector("strong");if(name&&currentEpisodes[i])name.textContent="Episode "+currentEpisodes[i].episode_number+": "+currentEpisodes[i].title+" · "+(counts[currentEpisodes[i].id]||0)+" comments"})}
+async function saveWatchHistory(episodeId){if(!currentUser)return;try{const {error}=await db.from("watch_history").upsert({user_id:currentUser.id,episode_id:episodeId,watched_at:new Date().toISOString()},{onConflict:"user_id,episode_id"});if(error)console.warn("Watch history was not saved; check watch_history columns/policies:",error.message)}catch(e){console.warn("Watch history unavailable:",e.message)}}
+async function loadLibrary(){const box=$("libraryCards"),history=$("historyList");box.replaceChildren();history.replaceChildren();if(!currentUser){box.textContent="Log in to view liked dramas.";history.textContent="Log in to view watch history.";return}const {data:favs,error}=await db.from("favorites").select("drama_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error){box.textContent="Unable to load liked dramas: "+error.message}else if(!favs?.length)box.textContent="No liked dramas yet.";else{const ids=favs.map(x=>x.drama_id);const {data:dramas,error:e}=await db.from("dramas").select("*").in("id",ids);if(e)box.textContent=e.message;else for(const d of dramas||[])box.append(await makeDramaCard(d))}
+const {data:watched,error:werr}=await db.from("watch_history").select("episode_id,watched_at").eq("user_id",currentUser.id).order("watched_at",{ascending:false}).limit(20);if(werr){history.textContent="Watch history unavailable. The existing watch_history table may use different column names or policies.";console.warn(werr.message);return}if(!watched?.length){history.textContent="No watch history yet.";return}const ids=[...new Set(watched.map(x=>x.episode_id).filter(Boolean))];const {data:eps,error:ee}=await db.from("episodes").select("id,title,episode_number,drama_id").in("id",ids);if(ee){history.textContent=ee.message;return}const map=Object.fromEntries((eps||[]).map(e=>[e.id,e]));for(const h of watched){const ep=map[h.episode_id];if(!ep)continue;const d=document.createElement("div");d.className="episode";const t=document.createElement("strong");t.textContent="Episode "+ep.episode_number+": "+ep.title;const b=document.createElement("button");b.textContent="Open Drama";b.onclick=()=>watchDrama(ep.drama_id);d.append(t,b);history.append(d)}}
+async function loadAdmin(){await refreshSession();const area=$("creatorArea");if(!currentUser){area.classList.add("hidden");msg("ownerStatus","Please log in first.");return}if(!isOwner){area.classList.add("hidden");msg("ownerStatus","Access denied. Owner account required.");return}msg("ownerStatus","Owner verified: "+currentUser.email);area.classList.remove("hidden");await loadAdminDramas()}
+async function loadAdminDramas(){const {data,error}=await db.from("dramas").select("*").order("created_at",{ascending:false});const box=$("adminDramas");box.replaceChildren();if(error){box.textContent=error.message;return}(data||[]).forEach(d=>{const panel=document.createElement("div");panel.className="panel";const title=document.createElement("h3");title.textContent=d.title;const info=document.createElement("p");info.textContent=(d.genre||"Drama")+" | "+d.status;const row=document.createElement("div");row.className="row";const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>editDrama(d);const eps=document.createElement("button");eps.textContent="Manage Episodes";eps.onclick=()=>openEpisodePanel(d);const pub=document.createElement("button");pub.textContent=d.status==="published"?"Unpublish":"Publish";pub.onclick=()=>toggleDrama(d);const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>deleteDrama(d);row.append(edit,eps,pub,del);panel.append(title,info,row);box.append(panel)})}
+function clearDramaForm(){editingDramaId=null;["dramaTitle","dramaSynopsis","dramaGenre","dramaPoster"].forEach(id=>$(id).value="");$("dramaStatus").value="draft";$("dramaFormTitle").textContent="Add New Drama"}
+function editDrama(d){editingDramaId=d.id;$("dramaTitle").value=d.title||"";$("dramaSynopsis").value=d.synopsis||"";$("dramaGenre").value=d.genre||"";$("dramaPoster").value=d.poster_url||"";$("dramaStatus").value=d.status||"draft";$("dramaFormTitle").textContent="Edit Drama";window.scrollTo({top:0,behavior:"smooth"})}
+async function saveDrama(){if(!isOwner||!currentUser){msg("dramaMessage","Owner access required.");return}const title=$("dramaTitle").value.trim();if(!title){msg("dramaMessage","Drama title is required.");return}const record={title,synopsis:$("dramaSynopsis").value.trim(),genre:$("dramaGenre").value.trim(),poster_url:$("dramaPoster").value.trim()||null,status:$("dramaStatus").value};let result;if(editingDramaId)result=await db.from("dramas").update(record).eq("id",editingDramaId);else{record.created_by=currentUser.id;result=await db.from("dramas").insert(record)}if(result.error){msg("dramaMessage",result.error.message);return}msg("dramaMessage","Drama saved successfully.");clearDramaForm();await loadAdminDramas();await renderDramas()}
+async function toggleDrama(d){const next=d.status==="published"?"draft":"published";const {error}=await db.from("dramas").update({status:next}).eq("id",d.id);if(error){showError("Drama status update failed",error);return}await loadAdminDramas();await renderDramas()}
+async function deleteDrama(d){if(!isOwner||!confirm("Delete "+d.title+" and all its episodes/videos? This cannot be undone."))return;const {data:eps,error:readError}=await db.from("episodes").select("id,video_storage_key").eq("drama_id",d.id);if(readError){showError("Unable to read episodes",readError);return}const keys=(eps||[]).map(e=>e.video_storage_key).filter(Boolean);if(keys.length){const {error}=await db.storage.from(BUCKET).remove(keys);if(error){showError("Video deletion failed; drama was not deleted",error);return}}const {error}=await db.from("dramas").delete().eq("id",d.id);if(error){showError("Drama deletion failed",error);return}await loadAdminDramas();await renderDramas()}
+function openEpisodePanel(d){selectedDramaId=d.id;editingEpisodeId=null;$("selectedDramaName").textContent="Drama: "+d.title;$("episodePanel").classList.remove("hidden");resetEpisodeForm();loadAdminEpisodes();$("episodePanel").scrollIntoView({behavior:"smooth"})}
+function resetEpisodeForm(){editingEpisodeId=null;["episodeNumber","episodeTitle","episodeSynopsis","episodeFile"].forEach(id=>$(id).value="");$("episodeStatus").value="draft";$("episodeFree").checked=true;$("episodeFormTitle").textContent="Add Episode";msg("episodeMessage","")}
+function closeEpisodePanel(){$("episodePanel").classList.add("hidden");selectedDramaId=null;editingEpisodeId=null}
+async function loadAdminEpisodes(){if(!selectedDramaId)return;const box=$("adminEpisodes");box.textContent="Loading...";const {data,error}=await db.from("episodes").select("*").eq("drama_id",selectedDramaId).order("episode_number");box.replaceChildren();if(error){box.textContent=error.message;return}(data||[]).forEach(ep=>{const item=document.createElement("div");item.className="episode";const title=document.createElement("strong");title.textContent="Episode "+ep.episode_number+": "+ep.title+" ("+ep.status+")";const row=document.createElement("div");row.className="row";const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>editEpisode(ep);const pub=document.createElement("button");pub.textContent=ep.status==="published"?"Unpublish":"Publish";pub.onclick=()=>toggleEpisode(ep);const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>deleteEpisode(ep);row.append(edit,pub,del);item.append(title,row);box.append(item)})}
+function editEpisode(ep){editingEpisodeId=ep.id;$("episodeNumber").value=ep.episode_number;$("episodeTitle").value=ep.title||"";$("episodeSynopsis").value=ep.synopsis||"";$("episodeStatus").value=ep.status||"draft";$("episodeFree").checked=ep.is_free!==false;$("episodeFile").value="";$("episodeFormTitle").textContent="Edit Episode (video optional)";msg("episodeMessage","Choose a new video only if you want to replace the existing one.");$("episodePanel").scrollIntoView({behavior:"smooth"})}
+async function saveEpisode(){if(!isOwner||!currentUser||!selectedDramaId){msg("episodeMessage","Owner access required.");return}const number=Number($("episodeNumber").value),title=$("episodeTitle").value.trim(),file=$("episodeFile").files[0];if(!Number.isInteger(number)||number<1||!title){msg("episodeMessage","Enter a valid episode number and title.");return}if(!editingEpisodeId&&!file){msg("episodeMessage","Please select a video file.");return}if(file&&file.size>500*1024*1024){msg("episodeMessage","Maximum upload size is 500 MB.");return}msg("episodeMessage","Saving episode...");let oldKey=null,newKey=null;if(editingEpisodeId){const {data:old,error}=await db.from("episodes").select("video_storage_key").eq("id",editingEpisodeId).single();if(error){msg("episodeMessage",error.message);return}oldKey=old.video_storage_key}
+if(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");newKey=currentUser.id+"/"+selectedDramaId+"/"+crypto.randomUUID()+"-"+safe;const {error}=await db.storage.from(BUCKET).upload(newKey,file,{contentType:file.type||"application/octet-stream",upsert:false});if(error){msg("episodeMessage","Upload failed: "+error.message);return}}
+const record={drama_id:selectedDramaId,episode_number:number,title,synopsis:$("episodeSynopsis").value.trim(),status:$("episodeStatus").value,is_free:$("episodeFree").checked};if(newKey)record.video_storage_key=newKey;let result;if(editingEpisodeId)result=await db.from("episodes").update(record).eq("id",editingEpisodeId);else{record.video_storage_key=newKey;result=await db.from("episodes").insert(record)}
+if(result.error){if(newKey)await db.storage.from(BUCKET).remove([newKey]);msg("episodeMessage","Database save failed: "+result.error.message);return}if(newKey&&oldKey){const {error}=await db.storage.from(BUCKET).remove([oldKey]);if(error)console.warn("New video saved, but old file cleanup failed:",error.message)}msg("episodeMessage",editingEpisodeId?"Episode updated successfully.":"Episode uploaded successfully.");resetEpisodeForm();await loadAdminEpisodes()}
+async function toggleEpisode(ep){if(!isOwner)return;const next=ep.status==="published"?"draft":"published";const {error}=await db.from("episodes").update({status:next}).eq("id",ep.id);if(error){showError("Episode status update failed",error);return}await loadAdminEpisodes()}
+async function deleteEpisode(ep){if(!isOwner||!confirm("Delete this episode and its stored video?"))return;if(ep.video_storage_key){const {error}=await db.storage.from(BUCKET).remove([ep.video_storage_key]);if(error){showError("Video deletion failed; episode was not deleted",error);return}}const {error}=await db.from("episodes").delete().eq("id",ep.id);if(error){showError("Episode deletion failed",error);return}await loadAdminEpisodes()}
+async function initialize(){try{await refreshSession();await renderDramas()}catch(e){console.error(e);msg("authMessage",e.message)}}
 initialize();
 </script>
 </body>
- </html>
+                                                                                                                                                        </html>
