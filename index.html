@@ -126,6 +126,33 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
  .poster{height:210px}.player-shell{padding:8px}.player-shell video{height:67vh}
 }
 
+
+/* MEL0LO-STYLE IMMERSIVE VIEWER */
+body.player-open{overflow:hidden;background:#000}
+body.player-open header,body.player-open nav{display:none!important}
+body.player-open main{max-width:none;margin:0;padding:0;height:100dvh}
+body.player-open #watch{display:block!important;position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden}
+body.player-open #watch>button:first-child,body.player-open #watch>#watchTitle,body.player-open #watch>#watchSynopsis,body.player-open #watch>.social-row,body.player-open #watch>h3,body.player-open #watch>#episodeList{display:none!important}
+body.player-open #videoArea{position:absolute;inset:0}
+.player-shell.immersive-player{position:fixed;inset:0;z-index:1001;width:100%;height:100dvh;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:#000;box-shadow:none;overflow:hidden}
+.immersive-player video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border:0;border-radius:0;background:#000}
+.immersive-player .player-top{position:absolute;z-index:4;inset:0;min-height:0;margin:0;padding:0;background:none;align-items:flex-start}
+.immersive-player .player-caption{max-width:75%;color:#fff;font:700 14px Arial,sans-serif;text-shadow:0 2px 6px #000}
+.immersive-player .player-top button{padding:8px 11px;background:rgba(8,8,8,.55);color:#f4df9b}
+.immersive-player .player-controls{position:absolute;z-index:5;right:8px;top:auto;bottom:21%;transform:none;display:flex;flex-direction:column;align-items:center;gap:17px;margin:0;width:auto}
+.immersive-player .player-controls button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;width:48px;min-width:48px;height:48px;min-height:48px;padding:5px;border-radius:50%;background:rgba(255,255,255,.96);border:1px solid #fff;color:#111;font-size:21px;line-height:1;box-shadow:0 2px 12px rgba(0,0,0,.35);backdrop-filter:blur(8px);text-transform:none;letter-spacing:0}
+.immersive-player .player-controls button span{font:700 9px Arial,sans-serif;color:#111}
+.immersive-player .player-controls button.liked{background:#fff;color:#e53935;border-color:#fff}
+.immersive-player .player-controls button:active{transform:scale(.94)}
+.immersive-player .player-caption{position:absolute;z-index:4;left:15px;right:76px;bottom:calc(22px + env(safe-area-inset-bottom,0px));top:auto;max-width:none;color:#fff;font:700 15px/1.4 Arial,sans-serif;text-shadow:0 2px 7px #000;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent);padding:12px 8px}
+.immersive-player .player-top{pointer-events:none}
+.immersive-player .player-top button{pointer-events:auto;position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
+.immersive-player .comment-box{display:none;position:absolute;z-index:8;left:0;right:0;bottom:0;max-height:55dvh;overflow:auto;margin:0;padding:16px;background:rgba(8,8,8,.96);border-top:1px solid var(--gold);border-radius:16px 16px 0 0}
+.immersive-player .comment-box.comments-open{display:block}
+.immersive-player .comment-box h3{margin:0 0 8px}
+.immersive-player .comment-box textarea{min-height:66px}
+@media(orientation:landscape){.immersive-player video{object-fit:contain}.immersive-player .player-controls{right:18px}}
+
 </style>
 </head>
 <body>
@@ -143,7 +170,7 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 </section>
 <section id="explore"><h2>Explore Dramas</h2><input id="search" placeholder="Search dramas..." oninput="renderDramas()"><div id="exploreCards" class="cards"></div></section>
 <section id="watch">
- <button onclick="page('explore')">← Back to Dramas</button>
+ <button onclick="stopActiveVideo();page('explore')">← Back to Dramas</button>
  <h2 id="watchTitle"></h2><p id="watchSynopsis" class="muted"></p>
  <div class="social-row"><button id="dramaLikeButton" class="like-btn" onclick="toggleDramaLike()">♡ Like <span id="dramaLikeCount">0</span></button><button onclick="shareCurrentDrama()">📤 Share Drama</button></div>
  <div id="videoArea"></div><h3>Episodes</h3><div id="episodeList"></div>
@@ -286,6 +313,7 @@ async function watchDrama(id){
   item.append(name,btn);box.appendChild(item);
  });
  page("watch");
+ if(currentEpisodes.length) await playEpisode(0);
 }
 async function refreshDramaLikeButton(){
  if(!currentDramaId)return;
@@ -313,6 +341,7 @@ async function shareCurrentDrama(){
 
 /* VERTICAL EPISODE PLAYER + COMMENTS */
 function stopActiveVideo(){
+ document.body.classList.remove("player-open");
  if(activeVideo){activeVideo.pause();activeVideo.removeAttribute("src");activeVideo.load();activeVideo=null}
 }
 async function playEpisode(index){
@@ -322,19 +351,21 @@ async function playEpisode(index){
  stopActiveVideo();
  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(ep.video_storage_key,3600);
  if(error){area.textContent="Unable to play video: "+error.message;return}
- const shell=document.createElement("div");shell.className="player-shell";
+ const shell=document.createElement("div");shell.className="player-shell immersive-player";
  const top=document.createElement("div");top.className="player-top";
  const caption=document.createElement("div");caption.className="player-caption";
  caption.textContent=(currentDrama?.title||"Drama")+" • Episode "+ep.episode_number+": "+ep.title;
- const share=document.createElement("button");share.textContent="📤 Share";share.onclick=()=>shareCurrentEpisode(ep);
- top.append(caption,share);
- const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.src=data.signedUrl;
- activeVideo=video;video.addEventListener("ended",()=>{if(currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1)});
+ const exit=document.createElement("button");exit.textContent="✕ Close";exit.onclick=()=>{stopActiveVideo();page("explore")};
+ top.append(caption,exit);
+ const video=document.createElement("video");video.controls=false;video.playsInline=true;video.preload="metadata";video.src=data.signedUrl;
+ activeVideo=video;video.addEventListener("click",()=>{if(video.paused)video.play().catch(()=>{});else video.pause()});video.addEventListener("ended",()=>{if(currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1)});
  const controls=document.createElement("div");controls.className="player-controls";
- const prev=document.createElement("button");prev.textContent="↑ Previous";prev.disabled=index===0;prev.onclick=()=>playEpisode(currentEpisodeIndex-1);
- const next=document.createElement("button");next.textContent="↓ Next";next.disabled=index===currentEpisodes.length-1;next.onclick=()=>playEpisode(currentEpisodeIndex+1);
- controls.append(prev,next);
+ const like=document.createElement("button");like.type="button";like.innerHTML='♡<span>Like</span>';like.setAttribute("aria-label","Like drama");like.onclick=e=>{e.stopPropagation();toggleDramaLike().then(refreshImmersiveLike)};
+ const commentsBtn=document.createElement("button");commentsBtn.type="button";commentsBtn.innerHTML='▤<span>Comment</span>';commentsBtn.setAttribute("aria-label","Open comments");
+ const shareBtn=document.createElement("button");shareBtn.type="button";shareBtn.innerHTML='↗<span>Share</span>';shareBtn.setAttribute("aria-label","Share episode");shareBtn.onclick=e=>{e.stopPropagation();shareCurrentEpisode(ep)};
+ controls.append(like,commentsBtn,shareBtn);
  const commentSection=document.createElement("div");commentSection.className="comment-box";
+ commentsBtn.onclick=e=>{e.stopPropagation();commentSection.classList.toggle("comments-open")};
  const heading=document.createElement("h3");heading.textContent="Comments";
  const counter=document.createElement("small");counter.id="commentCounter";counter.textContent="Loading comments...";
  const form=document.createElement("div");form.id="commentForm";
@@ -345,14 +376,29 @@ async function playEpisode(index){
  form.append(input,submit);
  const list=document.createElement("div");list.id="commentList";
  commentSection.append(heading,counter,form,list);
- shell.append(top,video,controls,commentSection);area.replaceChildren(shell);
+ shell.append(video,top,controls,commentSection);area.replaceChildren(shell);
+ document.body.classList.add("player-open");
+ refreshImmersiveLike();
  shell.addEventListener("touchstart",e=>{touchStartY=e.changedTouches[0].screenY},{passive:true});
  shell.addEventListener("touchend",e=>{
+  if(e.target.closest(".player-controls,.comment-box,.player-top"))return;
   const delta=touchStartY-e.changedTouches[0].screenY;
-  if(Math.abs(delta)>75){if(delta>0&&currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1);else if(delta<0&&currentEpisodeIndex>0)playEpisode(currentEpisodeIndex-1)}
+  if(delta>65&&currentEpisodeIndex<currentEpisodes.length-1)playEpisode(currentEpisodeIndex+1);
+  else if(delta< -65&&currentEpisodeIndex>0)playEpisode(currentEpisodeIndex-1);
  },{passive:true});
- video.play().catch(()=>{});
+ video.play().catch(()=>{
+  const playPrompt=document.createElement("button");playPrompt.className="primary";playPrompt.textContent="▶ Tap to Play";
+  playPrompt.style.cssText="position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:28px;padding:15px 22px";
+  playPrompt.onclick=()=>{video.play().then(()=>playPrompt.remove()).catch(()=>{playPrompt.textContent="Tap to try again"})};shell.appendChild(playPrompt);
+ });
  await loadComments(ep.id);
+}
+async function refreshImmersiveLike(){
+ const btn=document.querySelector(".immersive-player .player-controls button[aria-label='Like drama']");
+ if(!btn||!currentDramaId)return;
+ const stats=await getDramaLikeStats(currentDramaId);
+ btn.classList.toggle("liked",stats.liked);
+ btn.innerHTML=(stats.liked?"♥":"♡")+"<span>Like</span>";
 }
 async function shareCurrentEpisode(ep){
  const url=location.href+"#episode-"+ep.id;
@@ -509,4 +555,4 @@ async function initialize(){try{await refreshSession();await renderDramas()}catc
 initialize();
 </script>
 </body>
- </html>
+  </html>
