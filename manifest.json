@@ -1,22 +1,19 @@
 
 {
-  "id": "/EMCONFLIX/",
   "name": "EMCONFLIX - Premium Short Dramas",
   "short_name": "EMCONFLIX",
-  "description": "Watch original premium short dramas and unforgettable stories on EMCONFLIX.",
+  "description": "Watch original premium short dramas and unforgettable stories.",
   "start_url": "/EMCONFLIX/",
   "scope": "/EMCONFLIX/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#050505",
   "theme_color": "#050505",
-  "categories": ["entertainment", "video"],
   "icons": [
     {
       "src": "/EMCONFLIX/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/svg+xml"
     }
   ]
 }
