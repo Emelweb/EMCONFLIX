@@ -29,11 +29,26 @@ body.player-open{overflow:hidden;background:#000}body.player-open header,body.pl
 .player-top{position:absolute;inset:0;z-index:4;pointer-events:none}.player-caption{position:absolute;left:14px;right:76px;bottom:calc(18px + env(safe-area-inset-bottom));color:#fff;font:700 15px/1.4 Arial,sans-serif;text-shadow:0 2px 7px #000;background:linear-gradient(90deg,#0008,transparent);padding:12px 8px}.player-top button{pointer-events:auto;position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;padding:9px 12px;background:#080808aa;color:#f4df9b}
 .player-controls{position:absolute;z-index:5;right:9px;bottom:23%;display:flex;flex-direction:column;gap:16px}.player-controls button{width:49px;height:49px;min-width:49px;padding:4px;border-radius:50%;background:#fffffff5;border:1px solid white;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:21px;text-transform:none;letter-spacing:0}.player-controls button span{font:700 9px Arial,sans-serif;color:#111}.player-controls button.liked{color:#e53935;background:white}.player-controls button:active{transform:scale(.94)}
 .comment-box{display:none;position:absolute;z-index:8;left:0;right:0;bottom:0;max-height:58dvh;overflow:auto;margin:0;padding:15px;background:#080808f5;border-top:1px solid var(--gold);border-radius:16px 16px 0 0}.comment-box.comments-open{display:block}.comment-box textarea{min-height:65px}
+/* Premium EMCONFLIX intro screen */
+#emconflixSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px;background:radial-gradient(ellipse at 50% 42%,#241b0b 0%,#0b0905 38%,#030303 78%);opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+#emconflixSplash.splash-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.splash-mark{font:900 clamp(32px,8vw,48px)/1 Arial,sans-serif;letter-spacing:5px;background:linear-gradient(110deg,#8f6925,#f7e6a7 35%,#c49a43 65%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 32px #d6b45c30;animation:splashGlow 2s ease-in-out infinite alternate}
+.splash-tagline{font:10px Arial,sans-serif;letter-spacing:4px;color:#d6b45c;text-transform:uppercase}
+.splash-track{width:145px;height:2px;margin-top:20px;background:#6f5728;border-radius:9px;overflow:hidden}
+.splash-progress{height:100%;width:38%;background:linear-gradient(90deg,#9b762f,#fff0b2,#c49a43);box-shadow:0 0 12px #f4df9b;animation:splashLoad 1.5s ease-in-out infinite}
+@keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+@keyframes splashGlow{from{filter:brightness(.82)}to{filter:brightness(1.25)}}
 @media(max-width:650px){header{padding:13px}.logo{font-size:22px;letter-spacing:2px}header small{font-size:8px}nav{padding:9px;gap:6px}nav button{padding:9px 11px;font-size:10px}main{padding:14px 12px 38px}.hero{padding:29px 21px}.cards{grid-template-columns:1fr}.poster{height:210px}.player-controls{right:8px;bottom:22%}}
 @media(orientation:landscape){.immersive-player video{object-fit:contain}.player-controls{right:18px}}
+@media(prefers-reduced-motion:reduce){#emconflixSplash,.splash-mark,.splash-progress{animation:none;transition:none}}
 </style>
 </head>
 <body>
+<div id="emconflixSplash" aria-label="EMCONFLIX loading screen">
+  <div class="splash-mark">EMCONFLIX</div>
+  <div class="splash-tagline">Premium Short Dramas</div>
+  <div class="splash-track"><div class="splash-progress"></div></div>
+</div>
 <header><div class="logo">EMCONFLIX</div><small>PREMIUM SHORT DRAMAS</small></header>
 <nav>
 <button onclick="page('home')">Home</button><button onclick="page('explore')">Explore</button><button onclick="page('library')">My Library</button><button onclick="page('account')">Account</button><button id="adminNav" class="hidden" onclick="page('admin')">Creator Studio</button>
@@ -114,7 +129,7 @@ const record={drama_id:selectedDramaId,episode_number:number,title,synopsis:$("e
 if(result.error){if(newKey)await db.storage.from(BUCKET).remove([newKey]);msg("episodeMessage","Database save failed: "+result.error.message);return}if(newKey&&oldKey){const {error}=await db.storage.from(BUCKET).remove([oldKey]);if(error)console.warn("New video saved, but old file cleanup failed:",error.message)}msg("episodeMessage",editingEpisodeId?"Episode updated successfully.":"Episode uploaded successfully.");resetEpisodeForm();await loadAdminEpisodes()}
 async function toggleEpisode(ep){if(!isOwner)return;const next=ep.status==="published"?"draft":"published";const {error}=await db.from("episodes").update({status:next}).eq("id",ep.id);if(error){showError("Episode status update failed",error);return}await loadAdminEpisodes()}
 async function deleteEpisode(ep){if(!isOwner||!confirm("Delete this episode and its stored video?"))return;if(ep.video_storage_key){const {error}=await db.storage.from(BUCKET).remove([ep.video_storage_key]);if(error){showError("Video deletion failed; episode was not deleted",error);return}}const {error}=await db.from("episodes").delete().eq("id",ep.id);if(error){showError("Episode deletion failed",error);return}await loadAdminEpisodes()}
-async function initialize(){try{await refreshSession();await renderDramas()}catch(e){console.error(e);msg("authMessage",e.message)}}
+async function initialize(){try{await refreshSession();await renderDramas()}catch(e){console.error(e);msg("authMessage",e.message)}finally{setTimeout(()=>{$("emconflixSplash")?.classList.add("splash-hidden")},650)}}
 initialize();
 </script>
 </body>
