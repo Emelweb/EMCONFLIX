@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMCONFLIX</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#191920;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#ff3978}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#191920}
+button{background:#292932;color:white;border:0;padding:11px 14px;border-radius:8px;cursor:pointer}
+button.active,.primary{background:#ff3978;color:white}
+main{padding:18px;max-width:900px;margin:auto}
+h2{margin-top:25px}
+.hero{background:linear-gradient(120deg,#50142f,#21152c);padding:28px;border-radius:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#202028;border-radius:12px;overflow:hidden;cursor:pointer}
+.poster{height:145px;background:linear-gradient(140deg,#67234a,#24243b);display:grid;place-items:center;font-size:42px}
+.card h3,.card p{margin:10px}
+input{width:100%;padding:13px;margin:8px 0;background:#202028;color:white;border:1px solid #444;border-radius:8px}
+section{display:none}
+section.show{display:block}
+.player{background:#000;aspect-ratio:9/16;max-height:420px;display:grid;place-items:center;border-radius:12px;color:#aaa}
+.episode{padding:14px;background:#202028;margin:8px 0;border-radius:8px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">EMCONFLIX</div>
+<div><small>ORIGINAL SHORT DRAMAS</small></div>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('explore',this)">Explore</button>
+<button onclick="showPage('library',this)">My Library</button>
+<button onclick="showPage('login',this)">Login</button>
+<button onclick="showPage('admin',this)">Admin</button>
+</nav>
+
+<main>
+<section id="home" class="show">
+<div class="hero">
+<h1>Stories That Keep You Watching.</h1>
+<p>Discover original short dramas on EMCONFLIX.</p>
+<button class="primary" onclick="showPage('explore')">Explore Dramas</button>
+</div>
+<h2>Featured Dramas</h2>
+<div class="cards" id="homeCards"></div>
+</section>
+
+<section id="explore">
+<h2>Explore Dramas</h2>
+<input id="search" placeholder="Search dramas..." oninput="searchDrama()">
+<div class="cards" id="exploreCards"></div>
+</section>
+
+<section id="watch">
+<button onclick="showPage('home')">← Back</button>
+<h2 id="watchTitle">Drama Title</h2>
+<div class="player">Video will appear here</div>
+<p id="watchDescription">Drama description</p>
+<h3>Episodes</h3>
+<div id="episodes"></div>
+</section>
+
+<section id="library">
+<h2>My Library</h2>
+<p>Your favorites and watch history will appear here once connected to an account.</p>
+</section>
+
+<section id="login">
+<h2>Viewer Login</h2>
+<p>Account registration and login will be connected to the secure backend later.</p>
+<input type="email" placeholder="Email address">
+<input type="password" placeholder="Password">
+<button class="primary" onclick="alert('Demo only. Real login is not connected yet.')">Login</button>
+</section>
+
+<section id="admin">
+<h2>Creator Studio</h2>
+<p>Owner upload area preview. Secure owner verification is not connected yet.</p>
+<input type="email" placeholder="Owner email">
+<input type="password" placeholder="Password">
+<button onclick="alert('Demo only. Admin security is not connected yet.')">Admin Login</button>
+<h3>Upload Drama Preview</h3>
+<input id="dramaName" placeholder="Drama title">
+<input id="videoFile" type="file" accept="video/*">
+<button class="primary" onclick="previewVideo()">Preview Video</button>
+<div id="preview"></div>
+</section>
+</main>
+
+<script>
+const dramas=[
+{title:"The Secret Love",desc:"A story of love, secrets and unexpected choices.",episodes:12},
+{title:"My Billionaire Boss",desc:"An unexpected romance changes everything.",episodes:10},
+{title:"The Hidden Truth",desc:"One secret can change an entire family.",episodes:8},
+{title:"Forever Yours",desc:"A second chance at love.",episodes:15}
+];
+
+function showPage(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));
+document.getElementById(id).classList.add("show");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+}
+
+function makeCards(){
+let html=dramas.map((d,i)=>`
+<div class="card" onclick="watchDrama(${i})">
+<div class="poster">🎬</div>
+<h3>${d.title}</h3>
+<p><small>${d.episodes} Episodes</small></p>
+</div>`).join("");
+document.getElementById("homeCards").innerHTML=html;
+document.getElementById("exploreCards").innerHTML=html;
+}
+
+function watchDrama(i){
+let d=dramas[i];
+document.getElementById("watchTitle").textContent=d.title;
+document.getElementById("watchDescription").textContent=d.desc;
+document.getElementById("episodes").innerHTML=
+Array.from({length:d.episodes},(_,n)=>
+`<div class="episode">Episode ${n+1} — Coming soon</div>`).join("");
+showPage("watch");
+}
+
+function searchDrama(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("exploreCards").innerHTML=dramas
+.map((d,i)=>({d,i}))
+.filter(x=>x.d.title.toLowerCase().includes(q))
+.map(x=>`<div class="card" onclick="watchDrama(${x.i})">
+<div class="poster">🎬</div><h3>${x.d.title}</h3></div>`).join("");
+}
+
+function previewVideo(){
+let file=document.getElementById("videoFile").files[0];
+if(!file){alert("Please select a video.");return;}
+let url=URL.createObjectURL(file);
+document.getElementById("preview").innerHTML=
+`<video controls width="100%" src="${url}"></video>
+<p>Temporary preview only. This video is not uploaded online.</p>`;
+}
+
+makeCards();
+</script>
+</body>
+</html>
