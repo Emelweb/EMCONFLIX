@@ -26,16 +26,53 @@
 const SUPABASE_URL="https://jiwsutakxoltlienwmtw.supabase.co",SUPABASE_KEY="sb_publishable_KQIX92Ga9AdgkI0hMYSfjg_NUg8ZhdA",BUCKET="emconflix-videos";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
 let currentUser=null,isOwner=false,selectedDramaId=null,editingDramaId=null,editingEpisodeId=null,activeVideo=null,currentDramaId=null,currentDrama=null,currentEpisodes=[],currentEpisodeIndex=-1,touchStartY=0,selectedGenre="All",saveProgressTimer=null;
+let currentEpisodeId=null;
 const msg=(id,t)=>{if($(id))$(id).textContent=t};
 function page(id){if(document.body.classList.contains("player-open"))stopActiveVideo();document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));$(id).classList.add("show");if(["home","explore"].includes(id))renderDramas();if(id==="home")loadContinueWatching();if(id==="library")loadLibrary();if(id==="admin")loadAdmin();if(id==="notifications")loadNotifications()}
 function showError(p,e){console.error(p,e);alert(p+": "+(e?.message||e))}
 async function checkOwner(){isOwner=false;if(!currentUser)return;try{const {data,error}=await db.rpc("is_owner");if(error)throw error;isOwner=data===true}catch(e){console.warn(e.message)}}
-function updateAccount(){msg("accountStatus",currentUser?"Logged in as: "+currentUser.email:"You are not logged in.");$("authForm").classList.toggle("hidden",!!currentUser);$("logoutButton").classList.toggle("hidden",!currentUser);$("profilePanel").classList.toggle("hidden",!currentUser);$("adminNav").classList.toggle("hidden",!isOwner);msg("libraryMessage",currentUser?"Logged in as: "+currentUser.email:"Please log in to see your personal library.");if(currentUser){$("profileName").value=currentUser.user_metadata?.display_name||"";$("profileAvatar").value=currentUser.user_metadata?.avatar_url||""}}
+function updateAccount(){
+ const displayName=currentUser?.user_metadata?.display_name?.trim()||"";
+ const accountLabel=displayName||currentUser?.email||"";
+ msg("accountStatus",currentUser?"Logged in as: "+accountLabel:"You are not logged in.");
+ $("authForm").classList.toggle("hidden",!!currentUser);
+ $("logoutButton").classList.toggle("hidden",!currentUser);
+ $("profilePanel").classList.toggle("hidden",!currentUser);
+ $("adminNav").classList.toggle("hidden",!isOwner);
+ msg("libraryMessage",currentUser?"Logged in as: "+accountLabel:"Please log in to see your personal library.");
+ if(currentUser){
+  $("profileName").value=displayName;
+  $("profileAvatar").value=currentUser.user_metadata?.avatar_url||"";
+ }
+}
 async function refreshSession(){const {data,error}=await db.auth.getSession();if(error)throw error;currentUser=data.session?.user||null;await checkOwner();updateAccount()}
 async function signup(){const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<6){msg("authMessage","Enter a valid email and password of at least 6 characters.");return}msg("authMessage","Creating account...");const {data,error}=await db.auth.signUp({email,password});if(error)return msg("authMessage",error.message);if(data.session){currentUser=data.user;await checkOwner();updateAccount()}msg("authMessage",data.session?"Account created successfully!":"Account created. Please log in.")}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!email||!password)return msg("authMessage","Enter your email and password.");msg("authMessage","Signing in...");const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return msg("authMessage",error.message);currentUser=data.user;await checkOwner();updateAccount();msg("authMessage","Welcome to EMCONFLIX!");await loadNotifications()}
 async function logout(){const {error}=await db.auth.signOut();if(error)return msg("authMessage",error.message);currentUser=null;isOwner=false;stopActiveVideo();updateAccount();msg("authMessage","Successfully logged out.");page("home")}
-async function saveProfile(){if(!currentUser)return;const {data,error}=await db.auth.updateUser({data:{display_name:$("profileName").value.trim(),avatar_url:$("profileAvatar").value.trim()}});if(error)return msg("profileMessage",error.message);currentUser=data.user;msg("profileMessage","Profile saved successfully.");updateAccount()}
+async function saveProfile(){
+ if(!currentUser)return;
+ const displayName=$("profileName").value.trim();
+ const avatarUrl=$("profileAvatar").value.trim();
+ if(!displayName){
+  msg("profileMessage","Please enter a display name.");
+  return;
+ }
+ msg("profileMessage","Saving profile...");
+ const {data,error}=await db.auth.updateUser({
+  data:{
+   ...(currentUser.user_metadata||{}),
+   display_name:displayName,
+   avatar_url:avatarUrl
+  }
+ });
+ if(error){
+  msg("profileMessage","Unable to save profile: "+error.message);
+  return;
+ }
+ currentUser=data.user;
+ updateAccount();
+ msg("profileMessage","Profile saved successfully.");
+}
 db.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setTimeout(async()=>{await checkOwner();updateAccount()},0)});
 async function loadPublishedDramas(){const {data,error}=await db.from("dramas").select("*").eq("status","published").order("created_at",{ascending:false});if(error){console.error(error.message);return []}return data||[]}
 async function makeDramaCard(d,extra=""){const card=document.createElement("div");card.className="card";const poster=document.createElement("div");poster.className="poster";if(d.poster_url){const img=document.createElement("img");img.src=d.poster_url;img.alt=d.title;img.onerror=()=>poster.textContent="🎬";poster.append(img)}else poster.textContent="🎬";const title=document.createElement("h3");title.textContent=d.title;const genre=document.createElement("small");genre.textContent=(d.genre||"Drama")+(extra?" · "+extra:"");const desc=document.createElement("p");desc.textContent=d.synopsis||"";const btn=document.createElement("button");btn.className="primary";btn.textContent="Watch Now";btn.onclick=()=>watchDrama(d.id);card.append(poster,title,genre,desc,btn);return card}
