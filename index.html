@@ -4,194 +4,222 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EMCONFLIX</title>
+<title>EMCONFLIX - Original Short Dramas</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
-header{padding:20px;background:#191920;display:flex;justify-content:space-between;align-items:center}
+body{
+  margin:0;
+  background:#101014;
+  color:white;
+  font-family:Arial,sans-serif
+}
+header{
+  padding:18px;
+  background:#191920;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px
+}
 .logo{font-size:25px;font-weight:bold;color:#ff3978}
-nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#191920}
-button{background:#292932;color:white;border:0;padding:11px 14px;border-radius:8px;cursor:pointer}
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:12px;
+  background:#191920
+}
+button{
+  background:#292932;
+  color:white;
+  border:0;
+  padding:11px 14px;
+  border-radius:8px;
+  cursor:pointer
+}
 button.active,.primary{background:#ff3978;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
 main{padding:18px;max-width:900px;margin:auto}
 h2{margin-top:25px}
-.hero{background:linear-gradient(120deg,#50142f,#21152c);padding:28px;border-radius:14px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:#202028;border-radius:12px;overflow:hidden;cursor:pointer}
-.poster{height:145px;background:linear-gradient(140deg,#67234a,#24243b);display:grid;place-items:center;font-size:42px}
+.hero{
+  background:linear-gradient(120deg,#50142f,#21152c);
+  padding:28px;
+  border-radius:14px
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px
+}
+.card{
+  background:#202028;
+  border-radius:12px;
+  overflow:hidden;
+  cursor:pointer
+}
+.poster{
+  height:145px;
+  background:linear-gradient(140deg,#67234a,#24243b);
+  display:grid;
+  place-items:center;
+  font-size:42px
+}
 .card h3,.card p{margin:10px}
-input{width:100%;padding:13px;margin:8px 0;background:#202028;color:white;border:1px solid #444;border-radius:8px}
+input{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  background:#202028;
+  color:white;
+  border:1px solid #444;
+  border-radius:8px
+}
 section{display:none}
 section.show{display:block}
-.player{background:#000;aspect-ratio:9/16;max-height:420px;display:grid;place-items:center;border-radius:12px;color:#aaa}
-.episode{padding:14px;background:#202028;margin:8px 0;border-radius:8px}
+.player{
+  background:#000;
+  aspect-ratio:9/16;
+  max-height:420px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  color:#aaa
+}
+.episode{
+  padding:14px;
+  background:#202028;
+  margin:8px 0;
+  border-radius:8px
+}
 small{color:#aaa}
+#authMessage{color:#ffb4cc;overflow-wrap:anywhere}
+#authStatus{
+  background:#202028;
+  padding:12px;
+  border-radius:8px;
+  overflow-wrap:anywhere
+}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap}
+video{max-width:100%;border-radius:10px}
+@media(max-width:450px){
+  .cards{grid-template-columns:1fr}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">EMCONFLIX</div>
-<div><small>ORIGINAL SHORT DRAMAS</small></div>
+  <div class="logo">EMCONFLIX</div>
+  <div><small>ORIGINAL SHORT DRAMAS</small></div>
 </header>
 
 <nav>
-<button class="active" onclick="showPage('home',this)">Home</button>
-<button onclick="showPage('explore',this)">Explore</button>
-<button onclick="showPage('library',this)">My Library</button>
-<button onclick="showPage('login',this)">Login</button>
-<button onclick="showPage('admin',this)">Admin</button>
+  <button class="active" onclick="showPage('home',this)">Home</button>
+  <button onclick="showPage('explore',this)">Explore</button>
+  <button onclick="showPage('library',this)">My Library</button>
+  <button onclick="showPage('login',this)">Account</button>
+  <button onclick="showPage('admin',this)">Admin</button>
 </nav>
 
 <main>
+
 <section id="home" class="show">
-<div class="hero">
-<h1>Stories That Keep You Watching.</h1>
-<p>Discover original short dramas on EMCONFLIX.</p>
-<button class="primary" onclick="showPage('explore')">Explore Dramas</button>
-</div>
-<h2>Featured Dramas</h2>
-<div class="cards" id="homeCards"></div>
+  <div class="hero">
+    <h1>Stories That Keep You Watching.</h1>
+    <p>Discover original short dramas on EMCONFLIX.</p>
+    <button class="primary" onclick="showPage('explore')">
+      Explore Dramas
+    </button>
+  </div>
+
+  <h2>Featured Dramas</h2>
+  <div class="cards" id="homeCards"></div>
 </section>
 
 <section id="explore">
-<h2>Explore Dramas</h2>
-<input id="search" placeholder="Search dramas..." oninput="searchDrama()">
-<div class="cards" id="exploreCards"></div>
+  <h2>Explore Dramas</h2>
+  <input id="search" placeholder="Search dramas..." oninput="searchDrama()">
+  <div class="cards" id="exploreCards"></div>
 </section>
 
 <section id="watch">
-<button onclick="showPage('home')">← Back</button>
-<h2 id="watchTitle">Drama Title</h2>
-<div class="player">Video will appear here</div>
-<p id="watchDescription">Drama description</p>
-<h3>Episodes</h3>
-<div id="episodes"></div>
+  <button onclick="showPage('home')">← Back</button>
+  <h2 id="watchTitle">Drama Title</h2>
+  <div class="player">Video will appear here</div>
+  <p id="watchDescription">Drama description</p>
+  <h3>Episodes</h3>
+  <div id="episodes"></div>
 </section>
 
 <section id="library">
-<h2>My Library</h2>
-<p>Your favorites and watch history will appear here once connected to an account.</p>
+  <h2>My Library</h2>
+  <p id="libraryStatus">Please log in to access your library.</p>
+  <p>Favorites and watch history will be connected in a later update.</p>
 </section>
 
 <section id="login">
-<h2>EMCONFLIX Account</h2>
-<p>Sign in or create your free viewer account.</p>
+  <h2>EMCONFLIX Account</h2>
+  <p>Sign in or create your free viewer account.</p>
 
-<input id="authEmail" type="email" placeholder="Email address">
-<input id="authPassword" type="password" placeholder="Password">
+  <p id="authStatus">Checking account...</p>
 
-<button class="primary" onclick="viewerLogin()">Login</button>
-<button onclick="viewerSignup()">Create Account</button>
+  <div id="authForm">
+    <input id="authEmail" type="email"
+      placeholder="Email address" autocomplete="email">
 
-<p id="authMessage"></p>
+    <input id="authPassword" type="password"
+      placeholder="Password" autocomplete="current-password">
+
+    <div class="account-actions">
+      <button class="primary" id="loginButton" onclick="viewerLogin()">
+        Login
+      </button>
+
+      <button id="signupButton" onclick="viewerSignup()">
+        Create Account
+      </button>
+    </div>
+  </div>
+
+  <button id="logoutButton" onclick="viewerLogout()" hidden>
+    Logout
+  </button>
+
+  <p id="authMessage" aria-live="polite"></p>
 </section>
+
 <section id="admin">
-<h2>Creator Studio</h2>
-<p>Owner upload area preview. Secure owner verification is not connected yet.</p>
-<input type="email" placeholder="Owner email">
-<input type="password" placeholder="Password">
-<button onclick="alert('Demo only. Admin security is not connected yet.')">Admin Login</button>
-<h3>Upload Drama Preview</h3>
-<input id="dramaName" placeholder="Drama title">
-<input id="videoFile" type="file" accept="video/*">
-<button class="primary" onclick="previewVideo()">Preview Video</button>
-<div id="preview"></div>
+  <h2>Creator Studio</h2>
+  <p>Admin area preview. Secure owner verification is not connected yet.</p>
+
+  <input type="email" placeholder="Owner email">
+  <input type="password" placeholder="Password">
+
+  <button onclick="alert('Admin security is not connected yet.')">
+    Admin Login
+  </button>
+
+  <h3>Upload Drama Preview</h3>
+  <input id="dramaName" placeholder="Drama title">
+  <input id="videoFile" type="file" accept="video/*">
+
+  <button class="primary" onclick="previewVideo()">
+    Preview Video
+  </button>
+
+  <div id="preview"></div>
 </section>
+
 </main>
 
 <script>
-const dramas=[
-{title:"The Secret Love",desc:"A story of love, secrets and unexpected choices.",episodes:12},
-{title:"My Billionaire Boss",desc:"An unexpected romance changes everything.",episodes:10},
-{title:"The Hidden Truth",desc:"One secret can change an entire family.",episodes:8},
-{title:"Forever Yours",desc:"A second chance at love.",episodes:15}
-];
+/* SUPABASE CONNECTION */
 
-function showPage(id,btn){
-document.querySelectorAll("main section").forEach(s=>s.classList.remove("show"));
-document.getElementById(id).classList.add("show");
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-if(btn)btn.classList.add("active");
-}
-
-async function viewerSignup() {
-  const email = document.getElementById("authEmail").value;
-  const password = document.getElementById("authPassword").value;
-  const message = document.getElementById("authMessage");
-
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    message.textContent = error.message;
-  } else {
-    message.textContent = "Account created successfully!";
-  }
-}
-
-async function viewerLogin() {
-  const email = document.getElementById("authEmail").value;
-  const password = document.getElementById("authPassword").value;
-  const message = document.getElementById("authMessage");
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    message.textContent = error.message;
-  } else {
-    message.textContent = "Welcome to EMCONFLIX!";
-  }
-}
-
-function makeCards(){
-let html=dramas.map((d,i)=>`
-<div class="card" onclick="watchDrama(${i})">
-<div class="poster">🎬</div>
-<h3>${d.title}</h3>
-<p><small>${d.episodes} Episodes</small></p>
-</div>`).join("");
-document.getElementById("homeCards").innerHTML=html;
-document.getElementById("exploreCards").innerHTML=html;
-}
-
-function watchDrama(i){
-let d=dramas[i];
-document.getElementById("watchTitle").textContent=d.title;
-document.getElementById("watchDescription").textContent=d.desc;
-document.getElementById("episodes").innerHTML=
-Array.from({length:d.episodes},(_,n)=>
-`<div class="episode">Episode ${n+1} — Coming soon</div>`).join("");
-showPage("watch");
-}
-
-function searchDrama(){
-let q=document.getElementById("search").value.toLowerCase();
-document.getElementById("exploreCards").innerHTML=dramas
-.map((d,i)=>({d,i}))
-.filter(x=>x.d.title.toLowerCase().includes(q))
-.map(x=>`<div class="card" onclick="watchDrama(${x.i})">
-<div class="poster">🎬</div><h3>${x.d.title}</h3></div>`).join("");
-}
-
-function previewVideo(){
-let file=document.getElementById("videoFile").files[0];
-if(!file){alert("Please select a video.");return;}
-let url=URL.createObjectURL(file);
-document.getElementById("preview").innerHTML=
-`<video controls width="100%" src="${url}"></video>
-<p>Temporary preview only. This video is not uploaded online.</p>`;
-}
-
-makeCards();
-</script>
-  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
 const SUPABASE_URL = "https://jiwsutakxoltlienwmtw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_KQIX92Ga9AdgkI0hMYSfjg_NUg8ZhdA";
 
@@ -200,7 +228,272 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-console.log("EMCONFLIX Supabase connection initialized!");
+/* DRAMA SAMPLE DATA */
+
+const dramas = [
+  {
+    title:"The Secret Love",
+    desc:"A story of love, secrets and unexpected choices.",
+    episodes:12
+  },
+  {
+    title:"My Billionaire Boss",
+    desc:"An unexpected romance changes everything.",
+    episodes:10
+  },
+  {
+    title:"The Hidden Truth",
+    desc:"One secret can change an entire family.",
+    episodes:8
+  },
+  {
+    title:"Forever Yours",
+    desc:"A second chance at love.",
+    episodes:15
+  }
+];
+
+/* PAGE NAVIGATION */
+
+function showPage(id,btn){
+  document.querySelectorAll("main section").forEach(section=>{
+    section.classList.remove("show");
+  });
+
+  const page = document.getElementById(id);
+  if(page) page.classList.add("show");
+
+  document.querySelectorAll("nav button").forEach(button=>{
+    button.classList.remove("active");
+  });
+
+  if(btn) btn.classList.add("active");
+}
+
+/* ACCOUNT DISPLAY */
+
+function updateAccount(session){
+  const status = document.getElementById("authStatus");
+  const form = document.getElementById("authForm");
+  const logout = document.getElementById("logoutButton");
+  const library = document.getElementById("libraryStatus");
+
+  if(session && session.user){
+    status.textContent = "Logged in as: " + session.user.email;
+    form.hidden = true;
+    logout.hidden = false;
+    library.textContent = "Your account: " + session.user.email;
+  }else{
+    status.textContent = "You are not logged in.";
+    form.hidden = false;
+    logout.hidden = true;
+    library.textContent = "Please log in to access your library.";
+  }
+}
+
+/* CREATE ACCOUNT */
+
+async function viewerSignup(){
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+  const button = document.getElementById("signupButton");
+
+  if(!email || !password){
+    message.textContent = "Please enter your email and password.";
+    return;
+  }
+
+  if(password.length < 6){
+    message.textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Creating your account...";
+
+  try{
+    const {data,error} = await supabaseClient.auth.signUp({
+      email:email,
+      password:password
+    });
+
+    if(error) throw error;
+
+    if(data.session){
+      updateAccount(data.session);
+      message.textContent = "Account created successfully! Welcome to EMCONFLIX.";
+    }else{
+      message.textContent = "Account created. Please log in to continue.";
+    }
+  }catch(error){
+    message.textContent = error.message;
+  }finally{
+    button.disabled = false;
+  }
+}
+
+/* LOGIN */
+
+async function viewerLogin(){
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+  const button = document.getElementById("loginButton");
+
+  if(!email || !password){
+    message.textContent = "Please enter your email and password.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Signing in...";
+
+  try{
+    const {data,error} = await supabaseClient.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error) throw error;
+
+    updateAccount(data.session);
+    message.textContent = "Welcome to EMCONFLIX!";
+  }catch(error){
+    message.textContent = error.message;
+  }finally{
+    button.disabled = false;
+  }
+}
+
+/* LOGOUT */
+
+async function viewerLogout(){
+  const message = document.getElementById("authMessage");
+  const button = document.getElementById("logoutButton");
+
+  button.disabled = true;
+  message.textContent = "Logging out...";
+
+  try{
+    const {error} = await supabaseClient.auth.signOut();
+
+    if(error) throw error;
+
+    updateAccount(null);
+    message.textContent = "You have successfully logged out.";
+  }catch(error){
+    message.textContent = error.message;
+  }finally{
+    button.disabled = false;
+  }
+}
+
+/* RESTORE LOGIN SESSION */
+
+async function initializeAccount(){
+  const {data,error} = await supabaseClient.auth.getSession();
+
+  if(error){
+    document.getElementById("authMessage").textContent = error.message;
+    updateAccount(null);
+    return;
+  }
+
+  updateAccount(data.session);
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  updateAccount(session);
+});
+
+initializeAccount();
+
+/* DRAMA CARDS */
+
+function makeCards(){
+  const html = dramas.map((drama,index)=>`
+    <div class="card" onclick="watchDrama(${index})">
+      <div class="poster">🎬</div>
+      <h3>${drama.title}</h3>
+      <p><small>${drama.episodes} Episodes</small></p>
+    </div>
+  `).join("");
+
+  document.getElementById("homeCards").innerHTML = html;
+  document.getElementById("exploreCards").innerHTML = html;
+}
+
+/* WATCH PAGE */
+
+function watchDrama(index){
+  const drama = dramas[index];
+
+  document.getElementById("watchTitle").textContent = drama.title;
+  document.getElementById("watchDescription").textContent = drama.desc;
+
+  document.getElementById("episodes").innerHTML =
+    Array.from({length:drama.episodes},(_,number)=>
+      `<div class="episode">Episode ${number+1} — Coming soon</div>`
+    ).join("");
+
+  showPage("watch");
+}
+
+/* SEARCH */
+
+function searchDrama(){
+  const query = document.getElementById("search").value.toLowerCase();
+
+  const results = dramas
+    .map((drama,index)=>({drama,index}))
+    .filter(item=>item.drama.title.toLowerCase().includes(query));
+
+  document.getElementById("exploreCards").innerHTML =
+    results.map(item=>`
+      <div class="card" onclick="watchDrama(${item.index})">
+        <div class="poster">🎬</div>
+        <h3>${item.drama.title}</h3>
+      </div>
+    `).join("");
+
+  if(results.length === 0){
+    document.getElementById("exploreCards").textContent =
+      "No dramas found.";
+  }
+}
+
+/* TEMPORARY VIDEO PREVIEW */
+
+function previewVideo(){
+  const file = document.getElementById("videoFile").files[0];
+  const preview = document.getElementById("preview");
+
+  if(!file){
+    alert("Please select a video.");
+    return;
+  }
+
+  const url = URL.createObjectURL(file);
+
+  preview.innerHTML = "";
+
+  const video = document.createElement("video");
+  video.controls = true;
+  video.src = url;
+  video.width = 100;
+
+  video.style.width = "100%";
+  preview.appendChild(video);
+
+  const note = document.createElement("p");
+  note.textContent = "Temporary preview only. This video is not uploaded online.";
+  preview.appendChild(note);
+}
+
+/* START WEBSITE */
+
+makeCards();
 </script>
 
 </body>
